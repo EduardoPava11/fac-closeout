@@ -19,6 +19,7 @@ pub fn render_all(
     model: &Model,
     step_meta: &BTreeMap<String, StepMeta>,
     manual: &Manual,
+    theme: &str,
 ) -> anyhow::Result<usize> {
     let dir = format!("{out_dir}/step");
     fs::create_dir_all(&dir)?;
@@ -67,6 +68,7 @@ pub fn render_all(
             &next_ids,
             &label_by_id,
             &role_by_id,
+            theme,
         );
         let path = format!("{dir}/{}.html", step.id);
         let mut output = String::with_capacity(html_doc.0.len() + 3);
@@ -85,6 +87,7 @@ fn render_one(
     next_ids: &[&str],
     label_by_id: &BTreeMap<&str, &str>,
     role_by_id: &BTreeMap<&str, &str>,
+    theme: &str,
 ) -> Markup {
     let title = format!(
         "{} — {}",
@@ -102,24 +105,28 @@ fn render_one(
                 title { (title) }
                 style { (PreEscaped(CSS)) }
             }
-            body.step-page.(format!("role-{}", meta.lane)) {
-                header.step-topbar {
-                    div.topbar-inner {
-                        a.btn-link.back-to-diagram href="../process.html" { "← Back to diagram" }
-                        div.brand.brand-compact {
-                            span.brand-mark { "FAC" }
-                            div.brand-text {
-                                div.brand-title { "Transportation Contract Close-Out" }
+            body.step-page.(format!("role-{}", meta.lane)).(if theme == "v2" { "theme-v2" } else { "" }) {
+                @if theme == "v2" {
+                    (crate::chrome::header_v2("process", "../"))
+                } @else {
+                    header.step-topbar {
+                        div.topbar-inner {
+                            a.btn-link.back-to-diagram href="../process.html" { "← Back to diagram" }
+                            div.brand.brand-compact {
+                                span.brand-mark { "FAC" }
+                                div.brand-text {
+                                    div.brand-title { "Transportation Contract Close-Out" }
+                                }
                             }
-                        }
-                        div.topbar-actions {
-                            a.btn-link href="../manual.html" { "Full manual" }
-                            a.btn-link href="../closeout_manual_2023.pdf" target="_blank" rel="noopener" { "PDF ↗" }
+                            div.topbar-actions {
+                                a.btn-link href="../manual.html" { "Full manual" }
+                                a.btn-link href="../closeout_manual_2023.pdf" target="_blank" rel="noopener" { "PDF ↗" }
+                            }
                         }
                     }
                 }
 
-                main.step-main {
+                main id="main" class="step-main" {
                     article.step-card {
                         div.step-card-header {
                             span.role-badge.(format!("role-{}", meta.lane)) {
@@ -197,16 +204,20 @@ fn render_one(
                     }
                 }
 
-                footer.site-footer {
-                    div.footer-inner {
-                        div.footer-row {
-                            "Source: "
-                            a href="../closeout_manual_2023.pdf" target="_blank" rel="noopener" { "2023 Transportation Contract Close-Out Manual (PDF)" }
-                            " " (PreEscaped("&middot;")) " "
-                            a href="../manual.html" { "Full manual (single page)" }
-                        }
-                        div.footer-row.muted {
-                            "General explanatory resource. The Manual and the executed Contract Documents govern."
+                @if theme == "v2" {
+                    (crate::chrome::footer_v2("../"))
+                } @else {
+                    footer.site-footer {
+                        div.footer-inner {
+                            div.footer-row {
+                                "Source: "
+                                a href="../closeout_manual_2023.pdf" target="_blank" rel="noopener" { "2023 Transportation Contract Close-Out Manual (PDF)" }
+                                " " (PreEscaped("&middot;")) " "
+                                a href="../manual.html" { "Full manual (single page)" }
+                            }
+                            div.footer-row.muted {
+                                "General explanatory resource. The Manual and the executed Contract Documents govern."
+                            }
                         }
                     }
                 }

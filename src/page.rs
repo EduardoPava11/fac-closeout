@@ -193,9 +193,9 @@ pub fn render_landing(theme: &str) -> Markup {
                     style { (PreEscaped(CSS)) }
                 }
                 body.landing.theme-v2 {
-                    (crate::chrome::header_v2("landing"))
+                    (crate::chrome::header_v2("landing", ""))
                     (portal_body)
-                    (crate::chrome::footer_v2())
+                    (crate::chrome::footer_v2(""))
                 }
             }
         };

@@ -20,11 +20,11 @@ pub struct SectionPage {
     pub body: Markup,             // the section body markup
 }
 
-pub fn write_all(out_dir: &str, pages: &[SectionPage]) -> anyhow::Result<usize> {
+pub fn write_all(out_dir: &str, pages: &[SectionPage], theme: &str) -> anyhow::Result<usize> {
     fs::create_dir_all(out_dir)?;
     let mut count = 0usize;
     for p in pages {
-        let html_doc = render(p);
+        let html_doc = render(p, theme);
         let path = format!("{out_dir}/{}.html", p.slug);
         let mut output = String::with_capacity(html_doc.0.len() + 3);
         output.push('\u{FEFF}');
@@ -35,8 +35,34 @@ pub fn write_all(out_dir: &str, pages: &[SectionPage]) -> anyhow::Result<usize> 
     Ok(count)
 }
 
-fn render(p: &SectionPage) -> Markup {
+fn render(p: &SectionPage, theme: &str) -> Markup {
     let is_process = p.slug == "process";
+    let body_inner = html! {
+        // Role-pill filter sits below the v2 nav (process page only).
+        @if is_process {
+            div.role-pills.role-pills-top {
+                span.role-pills-label { "View as:" }
+                button.role-pill.is-active data-role="all" type="button" { "All" }
+                button.role-pill data-role="pm" type="button" { "Project Manager" }
+                button.role-pill data-role="contractor" type="button" { "Contractor" }
+                button.role-pill data-role="fac_team" type="button" { "FAC Team" }
+            }
+        }
+        main id="main" class="section-main" {
+            div.section-page-intro {
+                h1.section-page-heading { (p.heading) }
+                p.section-page-lead { (p.lead) }
+            }
+            (PreEscaped(p.body.0.clone()))
+        }
+    };
+
+    let body_classes = if theme == "v2" {
+        format!("section-page theme-v2 slug-{}", p.slug)
+    } else {
+        "section-page".to_string()
+    };
+
     html! {
         (DOCTYPE)
         html lang="en" {
@@ -47,50 +73,54 @@ fn render(p: &SectionPage) -> Markup {
                 title { (p.page_title) }
                 style { (PreEscaped(CSS)) }
             }
-            body.section-page {
-                header.topbar {
-                    div.topbar-inner {
-                        a.btn-link.back-to-portal href="index.html" { "← All sections" }
-                        div.brand.brand-compact {
-                            span.brand-mark { "FAC" }
-                            div.brand-text {
-                                div.brand-title { (p.heading) }
+            body class=(body_classes) {
+                @if theme == "v2" {
+                    (crate::chrome::header_v2(p.slug, ""))
+                    (body_inner)
+                    (crate::chrome::footer_v2(""))
+                } @else {
+                    header.topbar {
+                        div.topbar-inner {
+                            a.btn-link.back-to-portal href="index.html" { "← All sections" }
+                            div.brand.brand-compact {
+                                span.brand-mark { "FAC" }
+                                div.brand-text {
+                                    div.brand-title { (p.heading) }
+                                }
+                            }
+                            @if is_process {
+                                div.role-pills.role-pills-top {
+                                    span.role-pills-label { "View as:" }
+                                    button.role-pill.is-active data-role="all" type="button" { "All" }
+                                    button.role-pill data-role="pm" type="button" { "Project Manager" }
+                                    button.role-pill data-role="contractor" type="button" { "Contractor" }
+                                    button.role-pill data-role="fac_team" type="button" { "FAC Team" }
+                                }
+                            }
+                            div.topbar-actions {
+                                a.btn-link href="manual.html" { "Full manual" }
+                                a.btn-link href="closeout_manual_2023.pdf" target="_blank" rel="noopener" { "PDF ↗" }
                             }
                         }
-                        // Role-pill filter — only on the Process page where
-                        // it has a diagram (with data-role cells) to filter.
-                        @if is_process {
-                            div.role-pills.role-pills-top {
-                                span.role-pills-label { "View as:" }
-                                button.role-pill.is-active data-role="all" type="button" { "All" }
-                                button.role-pill data-role="pm" type="button" { "Project Manager" }
-                                button.role-pill data-role="contractor" type="button" { "Contractor" }
-                                button.role-pill data-role="fac_team" type="button" { "FAC Team" }
+                    }
+                    main class="section-main" {
+                        div.section-page-intro {
+                            h1.section-page-heading { (p.heading) }
+                            p.section-page-lead { (p.lead) }
+                        }
+                        (PreEscaped(p.body.0.clone()))
+                    }
+                    footer.site-footer {
+                        div.footer-inner {
+                            div.footer-row {
+                                "Source: "
+                                a href="closeout_manual_2023.pdf" target="_blank" rel="noopener" { "2023 Transportation Contract Close-Out Manual (PDF)" }
+                                " " (PreEscaped("&middot;")) " "
+                                a href="manual.html" { "Full manual (single page)" }
                             }
-                        }
-                        div.topbar-actions {
-                            a.btn-link href="manual.html" { "Full manual" }
-                            a.btn-link href="closeout_manual_2023.pdf" target="_blank" rel="noopener" { "PDF ↗" }
-                        }
-                    }
-                }
-                main.section-main {
-                    div.section-page-intro {
-                        h1.section-page-heading { (p.heading) }
-                        p.section-page-lead { (p.lead) }
-                    }
-                    (PreEscaped(p.body.0.clone()))
-                }
-                footer.site-footer {
-                    div.footer-inner {
-                        div.footer-row {
-                            "Source: "
-                            a href="closeout_manual_2023.pdf" target="_blank" rel="noopener" { "2023 Transportation Contract Close-Out Manual (PDF)" }
-                            " " (PreEscaped("&middot;")) " "
-                            a href="manual.html" { "Full manual (single page)" }
-                        }
-                        div.footer-row.muted {
-                            "General explanatory resource. The Manual and the executed Contract Documents govern."
+                            div.footer-row.muted {
+                                "General explanatory resource. The Manual and the executed Contract Documents govern."
+                            }
                         }
                     }
                 }

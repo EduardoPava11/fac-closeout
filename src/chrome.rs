@@ -15,7 +15,11 @@ use maud::{html, Markup};
 /// Top of every v2 page. `current_slug` (one of "landing" | "vocabulary"
 /// | "roles" | "process" | "standards" | "procedures") gets the
 /// `.is-current` class so the active nav item is visually distinguished.
-pub fn header_v2(current_slug: &str) -> Markup {
+///
+/// `assets_prefix` is the relative path back to dist root — empty `""` for
+/// pages at the dist root, `"../"` for pages under `dist/step/` or
+/// `dist/role/`. Used to prepend nav hrefs.
+pub fn header_v2(current_slug: &str, assets_prefix: &str) -> Markup {
     let nav_items = [
         ("index.html", "landing", "Home"),
         ("vocabulary.html", "vocabulary", "Vocabulary"),
@@ -30,7 +34,7 @@ pub fn header_v2(current_slug: &str) -> Markup {
         header.coe-header {
             div.coe-header-band {
                 div.coe-header-inner {
-                    a.coe-logo href="index.html" {
+                    a.coe-logo href=(format!("{assets_prefix}index.html")) {
                         // Logo lockup: monogram square + two-line wordmark.
                         // Mirrors the City's official lockup family without
                         // claiming the real glyphs (we're "inspired by", not
@@ -42,7 +46,7 @@ pub fn header_v2(current_slug: &str) -> Markup {
                         }
                     }
                     div.coe-header-actions {
-                        a.coe-header-action href="closeout_manual_2023.pdf"
+                        a.coe-header-action href=(format!("{assets_prefix}closeout_manual_2023.pdf"))
                           target="_blank" rel="noopener" { "Full manual (PDF)" }
                     }
                 }
@@ -52,7 +56,8 @@ pub fn header_v2(current_slug: &str) -> Markup {
                     ul.coe-nav-list {
                         @for (href, slug, label) in nav_items {
                             li.coe-nav-item {
-                                a.coe-nav-link.is-current[slug == current_slug] href=(href) {
+                                a.coe-nav-link.is-current[slug == current_slug]
+                                  href=(format!("{assets_prefix}{href}")) {
                                     (label)
                                 }
                             }
@@ -73,7 +78,8 @@ pub fn header_v2(current_slug: &str) -> Markup {
 }
 
 /// Bottom of every v2 page. Ends with the Treaty 6 land acknowledgment.
-pub fn footer_v2() -> Markup {
+/// `assets_prefix` semantics match [`header_v2`].
+pub fn footer_v2(assets_prefix: &str) -> Markup {
     html! {
         footer.coe-footer {
             div.coe-footer-inner {
@@ -82,7 +88,7 @@ pub fn footer_v2() -> Markup {
                         h2.coe-footer-heading { "About" }
                         p {
                             "Companion to the "
-                            a href="closeout_manual_2023.pdf" target="_blank" rel="noopener" {
+                            a href=(format!("{assets_prefix}closeout_manual_2023.pdf")) target="_blank" rel="noopener" {
                                 "2023 Transportation Contract Close-Out Manual"
                             }
                             ". This site is a navigational resource; the executed
@@ -100,9 +106,9 @@ pub fn footer_v2() -> Markup {
                     div.coe-footer-col {
                         h2.coe-footer-heading { "Quick links" }
                         ul.coe-footer-list {
-                            li { a href="manual.html" { "Full manual (HTML)" } }
-                            li { a href="closeout_manual_2023.pdf" target="_blank" rel="noopener" { "Manual (PDF)" } }
-                            li { a href="process.html" { "FAC process" } }
+                            li { a href=(format!("{assets_prefix}manual.html")) { "Full manual (HTML)" } }
+                            li { a href=(format!("{assets_prefix}closeout_manual_2023.pdf")) target="_blank" rel="noopener" { "Manual (PDF)" } }
+                            li { a href=(format!("{assets_prefix}process.html")) { "FAC process" } }
                         }
                     }
                 }

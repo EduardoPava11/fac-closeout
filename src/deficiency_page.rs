@@ -48,7 +48,7 @@ pub fn render(
                 style { (PreEscaped(assets::STYLESHEET)) }
             }
             body.theme-v2.deficiency-library.filter-material-all.filter-severity-all {
-                (chrome::header_v2("standards"))
+                (chrome::header_v2("standards", ""))
                 main id="main" class="def-main" {
                     div.def-intro {
                         p.def-eyebrow { "Inspection reference" }
@@ -119,7 +119,7 @@ pub fn render(
 
                     p.def-empty-state { "No deficiencies match the current filter." }
                 }
-                (chrome::footer_v2())
+                (chrome::footer_v2(""))
                 script { (PreEscaped(FILTER_SCRIPT)) }
             }
         }

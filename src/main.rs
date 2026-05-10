@@ -117,17 +117,24 @@ fn main() -> Result<()> {
             body: landing_sections::render_procedures(&quick_ref.permits_html),
         },
     ];
-    let section_count = section_page::write_all(dist, &section_pages)
+    let section_count = section_page::write_all(dist, &section_pages, &cfg.theme)
         .with_context(|| "rendering per-section entry-point pages")?;
 
     // ── 2) Per-step deep pages ──────────────────────────────────────────
-    let step_count =
-        step_page::render_all(dist, FAC_GENERAL_DIAGRAM_ID, &model, &step_meta, &manual)
-            .with_context(|| "rendering per-step pages")?;
+    let step_count = step_page::render_all(
+        dist,
+        FAC_GENERAL_DIAGRAM_ID,
+        &model,
+        &step_meta,
+        &manual,
+        &cfg.theme,
+    )
+    .with_context(|| "rendering per-step pages")?;
 
     // ── 3) Per-role overview pages ──────────────────────────────────────
-    let role_count = role_page::render_all(dist, FAC_GENERAL_DIAGRAM_ID, &model, &manual)
-        .with_context(|| "rendering per-role pages")?;
+    let role_count =
+        role_page::render_all(dist, FAC_GENERAL_DIAGRAM_ID, &model, &manual, &cfg.theme)
+            .with_context(|| "rendering per-role pages")?;
 
     // ── 3b) /deficiencies.html — D5 filterable photo library (v2 only).
     let def_count = if cfg.theme == "v2" {
