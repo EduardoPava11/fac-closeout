@@ -71,7 +71,56 @@ const PORTAL_CARDS: &[PortalCard] = &[
     },
 ];
 
-pub fn render_landing() -> Markup {
+pub fn render_landing(theme: &str) -> Markup {
+    let portal_body = html! {
+        main id="main" class="landing-portal" {
+            div.portal-intro {
+                p.portal-eyebrow { "Pick where to start" }
+                h1.portal-heading { "FAC Process Close-Out" }
+                p.portal-lead {
+                    "An educational resource derived from the "
+                    strong { "City of Edmonton 2023 Transportation Contract Close-Out Manual" }
+                    ". Five entry points — pick the question you arrived with."
+                }
+            }
+            div.portal-grid {
+                @for c in PORTAL_CARDS {
+                    a.portal-card.(c.role_class) href=(c.href) {
+                        div.portal-card-eyebrow { (c.eyebrow) }
+                        div.portal-card-title { (c.title) }
+                        div.portal-card-question { (c.question) }
+                        div.portal-card-counts { (c.counts) }
+                        div.portal-card-foot {
+                            span.portal-card-cite { (c.cite) }
+                            span.portal-card-arrow { "→" }
+                        }
+                    }
+                }
+            }
+        }
+    };
+
+    if theme == "v2" {
+        return html! {
+            (DOCTYPE)
+            html lang="en" {
+                head {
+                    meta charset="utf-8";
+                    meta name="viewport" content="width=device-width, initial-scale=1";
+                    meta name="color-scheme" content="light";
+                    title { (TITLE) }
+                    style { (PreEscaped(CSS)) }
+                }
+                body.landing.theme-v2 {
+                    (crate::chrome::header_v2("landing"))
+                    (portal_body)
+                    (crate::chrome::footer_v2())
+                }
+            }
+        };
+    }
+
+    // v1 (legacy): inline topbar + footer, identical to pre-D1 output.
     html! {
         (DOCTYPE)
         html lang="en" {
@@ -99,32 +148,7 @@ pub fn render_landing() -> Markup {
                     }
                 }
 
-                // Card-portal landing — every entry point opens its own page.
-                main.landing-portal {
-                    div.portal-intro {
-                        p.portal-eyebrow { "Pick where to start" }
-                        h1.portal-heading { "FAC Process Close-Out" }
-                        p.portal-lead {
-                            "An educational resource derived from the "
-                            strong { "City of Edmonton 2023 Transportation Contract Close-Out Manual" }
-                            ". Five entry points — pick the question you arrived with."
-                        }
-                    }
-                    div.portal-grid {
-                        @for c in PORTAL_CARDS {
-                            a.portal-card.(c.role_class) href=(c.href) {
-                                div.portal-card-eyebrow { (c.eyebrow) }
-                                div.portal-card-title { (c.title) }
-                                div.portal-card-question { (c.question) }
-                                div.portal-card-counts { (c.counts) }
-                                div.portal-card-foot {
-                                    span.portal-card-cite { (c.cite) }
-                                    span.portal-card-arrow { "→" }
-                                }
-                            }
-                        }
-                    }
-                }
+                (portal_body)
 
                 footer.site-footer {
                     div.footer-inner {
@@ -139,9 +163,6 @@ pub fn render_landing() -> Markup {
                         }
                     }
                 }
-
-                // (Role-pill filter moved off the landing — it lives only on
-                //  /process.html now, where it has a diagram to filter.)
             }
         }
     }

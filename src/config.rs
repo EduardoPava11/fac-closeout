@@ -47,6 +47,12 @@ pub struct BuildConfig {
     /// behavior in follow-up PRs.
     #[allow(dead_code)]
     pub strict: bool,
+    /// Visual theme. `"v1"` (default) = legacy chrome that ships today;
+    /// `"v2"` = edmonton.ca-inspired Section D redesign. Switch via
+    /// `COE_THEME=v2`. Page renderers consult this when emitting the
+    /// header/footer so the legacy theme stays the default until every
+    /// D-surface is complete on v2.
+    pub theme: String,
 }
 
 impl BuildConfig {
@@ -58,6 +64,7 @@ impl BuildConfig {
             env::var("COE_PROJECT_ROOT").ok(),
             env::var("COE_DIST_DIR").ok(),
             env::var("COE_STRICT").ok(),
+            env::var("COE_THEME").ok(),
         )
     }
 
@@ -67,6 +74,7 @@ impl BuildConfig {
         project_root: Option<String>,
         dist_dir: Option<String>,
         strict: Option<String>,
+        theme: Option<String>,
     ) -> Self {
         let project_root = project_root
             .map(PathBuf::from)
@@ -76,6 +84,13 @@ impl BuildConfig {
             .map(PathBuf::from)
             .unwrap_or_else(|| project_root.join("dist"));
         let strict = strict.map(|v| v != "0").unwrap_or(true);
+        // Only "v2" enables the redesigned chrome; everything else (None,
+        // "v1", empty, garbage) falls back to v1 — the legacy theme is the
+        // safe default during the rollout.
+        let theme = match theme.as_deref() {
+            Some("v2") => "v2".to_string(),
+            _ => "v1".to_string(),
+        };
 
         Self {
             model_files: vec![content_dir.join("diagrams/fac_general.model.toml")],
@@ -91,6 +106,7 @@ impl BuildConfig {
             content_dir,
             dist_dir,
             strict,
+            theme,
             project_root,
         }
     }
@@ -114,7 +130,7 @@ mod tests {
 
     #[test]
     fn default_config_anchored_at_manifest_dir() {
-        let cfg = BuildConfig::from_overrides(None, None, None);
+        let cfg = BuildConfig::from_overrides(None, None, None, None);
         assert_eq!(cfg.project_root, PathBuf::from(env!("CARGO_MANIFEST_DIR")));
         assert!(cfg.manual_md.ends_with("content/manual/closeout_manual.md"));
         assert!(cfg.dist_dir.ends_with("dist"));
@@ -123,7 +139,7 @@ mod tests {
 
     #[test]
     fn project_root_override_propagates_to_content_paths() {
-        let cfg = BuildConfig::from_overrides(Some("/tmp/some/where".into()), None, None);
+        let cfg = BuildConfig::from_overrides(Some("/tmp/some/where".into()), None, None, None);
         assert_eq!(cfg.project_root, PathBuf::from("/tmp/some/where"));
         assert_eq!(
             cfg.manual_md,
@@ -134,9 +150,8 @@ mod tests {
 
     #[test]
     fn dist_dir_override_decouples_output() {
-        let cfg = BuildConfig::from_overrides(None, Some("/tmp/out".into()), None);
+        let cfg = BuildConfig::from_overrides(None, Some("/tmp/out".into()), None, None);
         assert_eq!(cfg.dist_dir, PathBuf::from("/tmp/out"));
-        // pdf_dst lives under dist_dir, not under project_root.
         assert_eq!(
             cfg.pdf_dst,
             PathBuf::from("/tmp/out/closeout_manual_2023.pdf")
@@ -145,11 +160,32 @@ mod tests {
 
     #[test]
     fn coe_strict_zero_disables_strict_mode() {
-        let off = BuildConfig::from_overrides(None, None, Some("0".into()));
+        let off = BuildConfig::from_overrides(None, None, Some("0".into()), None);
         assert!(!off.strict);
-        let on = BuildConfig::from_overrides(None, None, Some("1".into()));
+        let on = BuildConfig::from_overrides(None, None, Some("1".into()), None);
         assert!(on.strict);
-        let absent = BuildConfig::from_overrides(None, None, None);
+        let absent = BuildConfig::from_overrides(None, None, None, None);
         assert!(absent.strict, "absent COE_STRICT defaults to strict");
+    }
+
+    #[test]
+    fn theme_defaults_to_v1_and_only_v2_opts_in() {
+        assert_eq!(
+            BuildConfig::from_overrides(None, None, None, None).theme,
+            "v1"
+        );
+        assert_eq!(
+            BuildConfig::from_overrides(None, None, None, Some("v2".into())).theme,
+            "v2"
+        );
+        // Defensive: typos / unknown values fall back to v1.
+        assert_eq!(
+            BuildConfig::from_overrides(None, None, None, Some("V2".into())).theme,
+            "v1"
+        );
+        assert_eq!(
+            BuildConfig::from_overrides(None, None, None, Some("garbage".into())).theme,
+            "v1"
+        );
     }
 }

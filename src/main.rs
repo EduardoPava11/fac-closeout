@@ -1,4 +1,5 @@
 mod assets;
+mod chrome;
 mod config;
 mod deficiencies;
 mod diagram_layout;
@@ -71,7 +72,7 @@ fn main() -> Result<()> {
     let dist = path_str(&cfg.dist_dir);
 
     // ── 1) Landing page — card portal of five entry points ─────────────
-    let landing = page::render_landing();
+    let landing = page::render_landing(&cfg.theme);
     let mut landing_out = String::with_capacity(landing.0.len() + 3);
     landing_out.push('\u{FEFF}');
     landing_out.push_str(&landing.0);

@@ -20,6 +20,10 @@ pub const STYLESHEET: &str = concat!(
     include_str!("styles/base.css"),
     "\n",
     include_str!("styles/legacy.css"),
+    "\n",
+    // v2 chrome styles. Always concatenated; only applies when the v2
+    // chrome DOM (header.coe-header / footer.coe-footer) is rendered.
+    include_str!("styles/chrome-v2.css"),
 );
 
 pub fn mirror(src: &str, dst: &str) -> Result<()> {
