@@ -9,6 +9,57 @@ use maud::{html, Markup, PreEscaped, DOCTYPE};
 
 use crate::manual::Manual;
 
+/// One row of the infrastructure-type chip strip rendered above the
+/// landing card grid in v2 mode. The five chips map 1:1 to the SVG's
+/// `Surface / Drainage / Landscape / Electrical / Structures` infrastructure
+/// fork — the same decision a FAC team makes after receiving an inspection
+/// request.
+struct InfraChip {
+    label: &'static str,
+    /// Single emoji glyph as a stand-in for an icon set. `aria-hidden`
+    /// in the rendered markup so screen readers skip it.
+    icon: &'static str,
+    /// Destination href. Today: anchor inside `manual.html` for the most
+    /// representative Part 3 subsection. D5 will repoint these at
+    /// `deficiencies.html?material=…` once the gallery exists.
+    href: &'static str,
+    /// Short citation rendered as the third pill row.
+    cite: &'static str,
+}
+
+const INFRA_CHIPS: &[InfraChip] = &[
+    InfraChip {
+        label: "Surface",
+        icon: "▣",
+        href: "manual.html#sec-3-3",
+        cite: "§3.3 + §3.4 + §3.5",
+    },
+    InfraChip {
+        label: "Drainage",
+        icon: "💧",
+        href: "manual.html#sec-3-7",
+        cite: "§3.7",
+    },
+    InfraChip {
+        label: "Landscape",
+        icon: "🌿",
+        href: "manual.html#sec-3-8",
+        cite: "§3.8 + §3.9",
+    },
+    InfraChip {
+        label: "Electrical",
+        icon: "💡",
+        href: "manual.html#sec-3-6",
+        cite: "§3.6",
+    },
+    InfraChip {
+        label: "Structures",
+        icon: "🌉",
+        href: "manual.html#sec-3-10",
+        cite: "§3.10",
+    },
+];
+
 const CSS: &str = crate::assets::STYLESHEET;
 
 const TITLE: &str = "Edmonton Transportation Contract Close-Out — 2023 Manual";
@@ -81,6 +132,29 @@ pub fn render_landing(theme: &str) -> Markup {
                     "An educational resource derived from the "
                     strong { "City of Edmonton 2023 Transportation Contract Close-Out Manual" }
                     ". Five entry points — pick the question you arrived with."
+                }
+            }
+            // D2: Infrastructure-type entry chips (v2 only). Above the
+            // linear 5-card spine so field inspectors jump straight to
+            // their material; contractors take the spine.
+            //
+            // hrefs point at manual subsections today; D5 will repoint
+            // them to /deficiencies.html?material=… once that surface
+            // exists.
+            @if theme == "v2" {
+                nav.infra-chips aria-label="Inspect by infrastructure type" {
+                    p.infra-chips-label { "Inspecting today?" }
+                    ul.infra-chips-list {
+                        @for chip in INFRA_CHIPS {
+                            li.infra-chip-item {
+                                a.infra-chip href=(chip.href) {
+                                    span.infra-chip-icon aria-hidden="true" { (chip.icon) }
+                                    span.infra-chip-label { (chip.label) }
+                                    span.infra-chip-cite { (chip.cite) }
+                                }
+                            }
+                        }
+                    }
                 }
             }
             div.portal-grid {
