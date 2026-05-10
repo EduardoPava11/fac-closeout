@@ -277,7 +277,51 @@ pub fn render_roles() -> Markup {
     }
 }
 
-pub fn render_process(fac_diagram: &RenderedDiagram, timings_html: &str) -> Markup {
+/// D4 spine: 5 milestones from CCC issuance to FAC issuance. The numbered
+/// vertical list IS the page hero in v2 — the diagram drops below it as
+/// an auxiliary visual. In v1 the spine doesn't render at all (the
+/// diagram stays the hero).
+struct SpineMilestone {
+    label: &'static str,
+    cite_text: &'static str,
+    cite_href: &'static str,
+    body: &'static str,
+}
+
+const PROCESS_SPINE: &[SpineMilestone] = &[
+    SpineMilestone {
+        label: "Construction Completion Certificate (CCC) issued",
+        cite_text: "§2.1",
+        cite_href: "manual.html#sec-2-1",
+        body: "City formally recognizes the improvement is operational, functional, and safe. Issuance starts the warranty clock.",
+    },
+    SpineMilestone {
+        label: "Deficiency list repairs",
+        cite_text: "§2.1.3",
+        cite_href: "manual.html#sec-2-1-3",
+        body: "Contractor remediates the deficiency list identified at CCC. Typical deadline: June 30 following the construction season.",
+    },
+    SpineMilestone {
+        label: "Warranty (Maintenance) Period",
+        cite_text: "§2.2",
+        cite_href: "manual.html#sec-2-2",
+        body: "Contractor maintains the asset and repairs damage reported by the City within 30 days (24 hours for emergencies).",
+    },
+    SpineMilestone {
+        label: "FAC application",
+        cite_text: "§2.3.1",
+        cite_href: "manual.html#sec-2-3-1",
+        body: "Contractor submits the FAC application within 90 days of the warranty period ending.",
+    },
+    SpineMilestone {
+        label: "Final Acceptance Certificate (FAC) issued",
+        cite_text: "§2.3.2",
+        cite_href: "manual.html#sec-2-3-2",
+        body: "After FAC inspection confirms zero deficiencies, the City assumes long-term maintenance responsibility.",
+    },
+];
+
+pub fn render_process(fac_diagram: &RenderedDiagram, timings_html: &str, theme: &str) -> Markup {
     html! {
         section.lp-section id="process" {
             div.lp-section-head {
@@ -288,6 +332,28 @@ pub fn render_process(fac_diagram: &RenderedDiagram, timings_html: &str) -> Mark
                 "Construction Completion Certificate → Warranty Period → Final Acceptance Certificate. "
                 "The story is told in plain language across §2.1, §2.2, and §2.3 of the manual; below is "
                 "every clock that runs during it, plus a visual aid and an entry point into each step."
+            }
+
+            // D4 spine — 5-milestone numbered list. Only in v2; v1 keeps
+            // the diagram as the page hero with timings above it.
+            @if theme == "v2" {
+                ol.process-spine aria-label="FAC close-out happy path" {
+                    @for (i, m) in PROCESS_SPINE.iter().enumerate() {
+                        li.process-spine-step {
+                            div.process-spine-number aria-hidden="true" {
+                                (i + 1)
+                            }
+                            div.process-spine-body {
+                                h3.process-spine-label {
+                                    (m.label)
+                                    " "
+                                    a.process-spine-cite href=(m.cite_href) { (m.cite_text) }
+                                }
+                                p.process-spine-text { (m.body) }
+                            }
+                        }
+                    }
+                }
             }
 
             // Timings — the dynamic "by when" content.

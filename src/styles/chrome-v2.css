@@ -305,6 +305,71 @@
   transition: color 120ms ease, background 120ms ease;
 }
 
+/* ---- D4: Process spine ---- */
+.process-spine {
+  list-style: none;
+  counter-reset: spine-step;
+  margin: var(--sp-5) 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  font-family: var(--font-sans);
+}
+.process-spine-step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-green);
+  border-radius: var(--radius-md);
+}
+.process-spine-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  background: var(--color-navy);
+  color: var(--color-surface);
+  border-radius: 50%;
+  font: 700 16px/1 var(--font-sans);
+}
+.process-spine-body {
+  flex: 1;
+  min-width: 0;
+}
+.process-spine-label {
+  margin: 0 0 var(--sp-2);
+  font: 600 16px/1.3 var(--font-sans);
+  color: var(--color-navy);
+}
+.process-spine-cite {
+  display: inline-block;
+  margin-left: var(--sp-2);
+  font: 600 12px/1 var(--font-sans);
+  padding: 2px var(--sp-2);
+  background: var(--color-surface-alt);
+  color: var(--color-link);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  vertical-align: middle;
+}
+.process-spine-cite:hover {
+  background: var(--color-navy);
+  color: var(--color-surface);
+}
+.process-spine-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: var(--lh-base);
+  color: var(--color-text);
+  max-width: var(--measure);
+}
+
 /* ---- D5: Deficiency photo library ---- */
 .def-main {
   max-width: 1280px;

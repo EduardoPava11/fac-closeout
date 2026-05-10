@@ -100,7 +100,7 @@ fn main() -> Result<()> {
             page_title: "Process — FAC Close-Out",
             heading: "The process",
             lead: "Construction Completion Certificate → Warranty Period → Final Acceptance Certificate. Every clock that runs during it, plus a clickable swimlane diagram with deep links into each step.",
-            body: landing_sections::render_process(&diagram, &quick_ref.timings_html),
+            body: landing_sections::render_process(&diagram, &quick_ref.timings_html, &cfg.theme),
         },
         section_page::SectionPage {
             slug: "standards",
