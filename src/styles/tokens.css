@@ -1,0 +1,75 @@
+/* ============================================================
+   Design tokens.
+   Three coexisting palettes live here, all available via var().
+   Phase 3 consolidates them; Section D migrates consumers to
+   the edmonton.ca-inspired token group.
+   ============================================================ */
+
+/* ---- Legacy palette (used everywhere in the v1 monolith) ---- */
+:root {
+  --bg: #fafbfc;
+  --surface: #ffffff;
+  --surface-soft: #f4f6f8;
+  --border: #e2e8f0;
+  --rule: #cbd5e1;
+  --ink: #0f172a;
+  --ink-muted: #475569;
+  --heading: #1a2332;
+  --accent: #1e3a5f;
+  --accent-soft: #eff4f9;
+  --warn: #a16207;
+  --warn-soft: #fef9e8;
+}
+
+/* ---- City of Edmonton brand palette (already in v1 file at L2042) ----
+   Referenced both inside the inlined SVG <style> block in
+   diagram_render.rs and in landing-portal page rules. */
+:root {
+  --coe-blue:        #0768B1;
+  --coe-blue-soft:   #E6F0F9;
+  --coe-green:       #00853F;
+  --coe-green-soft:  #E2F3EA;
+  --coe-amber:       #D97706;
+  --coe-amber-soft:  #FEF3C7;
+  --coe-ink:         #1F2937;
+  --coe-heading:     #0F172A;
+  --coe-line:        #475569;
+  --coe-bg-grid:     #E2E8F0;
+}
+
+/* ---- edmonton.ca-inspired palette (NEW — for Section D redesign).
+   Calibrated from a Phase-2 audit of edmonton.ca. A human should
+   spot-check these hex values against DevTools on the live site
+   before Section D consumes them in anger. See the plan file at
+   /Users/daniel/.claude/plans/whimsical-launching-valley.md §A. */
+:root {
+  /* Color */
+  --color-navy:        #00467F;  /* primary, h1/h2, header band */
+  --color-blue:        #0064A4;  /* body links */
+  --color-green:       #5C9E31;  /* CTAs, success */
+  --color-amber:       #F2A900;  /* notices, warnings */
+  --color-red:         #C8262A;  /* errors */
+  --color-text:        #222222;
+  --color-text-muted:  #5A5A5A;
+  --color-border:      #D8D8D8;
+  --color-surface:     #FFFFFF;
+  --color-surface-alt: #F4F4F4;  /* section bands */
+  --color-link:        var(--color-blue);
+  --color-link-hover:  var(--color-navy);
+
+  /* Type */
+  --font-sans: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --fs-base: 16px;
+  --lh-base: 1.55;
+  --measure: 68ch;
+
+  /* Spacing — 4px base */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+
+  /* Radius & elevation */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --shadow-card: 0 4px 12px rgba(0,0,0,.08);
+}

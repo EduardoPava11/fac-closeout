@@ -1,0 +1,8 @@
+/target
+/dist
+.DS_Store
+
+# Workspace lockfile: NOT ignored. This is a binary crate; the
+# lockfile is committed so reproducible builds work in CI and on
+# field-deployment machines.
+!Cargo.lock

@@ -1,0 +1,832 @@
+# Source-of-truth structural index of the
+# 2023 Transportation Contract Close Out Manual.
+#
+# Authored by hand from the PDF's Table of Contents (pages 2-4) and the
+# PDF body. The MARKDOWN transcription at content/manual/closeout_manual.md
+# is reconciled against THIS file (see RECONCILIATION.md). When the two
+# disagree, this file wins — and the markdown should be updated.
+#
+# Schema (every field required):
+#   number          — section identifier ("1.1", "3.3.14", "part-1",
+#                     "sec-appendix-a"). Stable; do not rename.
+#   slug            — anchor slug used in HTML; matches markdown anchors
+#                     ("sec-1-1", "part-1", "sec-appendix-a").
+#   title           — display title, sentence case.
+#   parent          — parent number, or "" for top-level Parts and the
+#                     Introduction.
+#   pdf_page_start  — first PDF page (1-indexed) where this section's
+#                     content appears, per the TOC.
+#   pdf_page_end    — last PDF page where this section's content appears,
+#                     before the next sibling or parent boundary starts.
+#   has_tables      — true if the body contains a numbered/labeled table
+#                     (Table 1, Table 3, Appendix A tables).
+#   has_figures     — true if the body contains photos, diagrams, or
+#                     technical drawings.
+#   pdf_toc_listed  — true if this section appears in the PDF's TOC.
+#                     Appendix A subsections are pdf_toc_listed = false
+#                     (they exist in body but the PDF TOC lists only
+#                     "Appendix A" by reference, not its subheadings).
+
+# ─── Front matter ────────────────────────────────────────────────────────
+[[entries]]
+number = "sec-intro"
+slug = "sec-intro"
+title = "Introduction"
+parent = ""
+pdf_page_start = 4
+pdf_page_end = 4
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+# ─── PART 1: General Information ─────────────────────────────────────────
+[[entries]]
+number = "part-1"
+slug = "part-1"
+title = "Part 1: General Information"
+parent = ""
+pdf_page_start = 5
+pdf_page_end = 7
+has_tables = true
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "1.1"
+slug = "sec-1-1"
+title = "Terms and Conditions"
+parent = "part-1"
+pdf_page_start = 5
+pdf_page_end = 5
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "1.2"
+slug = "sec-1-2"
+title = "Roles and Responsibilities"
+parent = "part-1"
+pdf_page_start = 6
+pdf_page_end = 6
+has_tables = true  # Table 1: Roles and Responsibilities of Stakeholders
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "1.3"
+slug = "sec-1-3"
+title = "Safety"
+parent = "part-1"
+pdf_page_start = 7
+pdf_page_end = 7
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+# ─── PART 2: Certification ───────────────────────────────────────────────
+[[entries]]
+number = "part-2"
+slug = "part-2"
+title = "Part 2: Certification"
+parent = ""
+pdf_page_start = 8
+pdf_page_end = 12
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "2"
+slug = "sec-2"
+title = "Construction Completion Certificate (CCC) and Final Acceptance Certificate (FAC)"
+parent = "part-2"
+pdf_page_start = 8
+pdf_page_end = 8
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "2.1"
+slug = "sec-2-1"
+title = "Construction Completion Certificate (CCC)"
+parent = "2"
+pdf_page_start = 8
+pdf_page_end = 10
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "2.1.1"
+slug = "sec-2-1-1"
+title = "Construction Completion Certificate Application"
+parent = "2.1"
+pdf_page_start = 9
+pdf_page_end = 9
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "2.1.2"
+slug = "sec-2-1-2"
+title = "CCC Inspection"
+parent = "2.1"
+pdf_page_start = 9
+pdf_page_end = 10
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "2.1.3"
+slug = "sec-2-1-3"
+title = "Deficiency List Repairs"
+parent = "2.1"
+pdf_page_start = 10
+pdf_page_end = 10
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "2.1.4"
+slug = "sec-2-1-4"
+title = "CCC Appeal Process"
+parent = "2.1"
+pdf_page_start = 10
+pdf_page_end = 10
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "2.2"
+slug = "sec-2-2"
+title = "Warranty Period (Maintenance Period)"
+parent = "2"
+pdf_page_start = 10
+pdf_page_end = 10
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "2.2.1"
+slug = "sec-2-2-1"
+title = "Deficiencies Identified During the Maintenance Period"
+parent = "2.2"
+pdf_page_start = 10
+pdf_page_end = 10
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "2.3"
+slug = "sec-2-3"
+title = "Final Acceptance Certificate (FAC)"
+parent = "2"
+pdf_page_start = 11
+pdf_page_end = 12
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "2.3.1"
+slug = "sec-2-3-1"
+title = "Final Acceptance Certificate Application"
+parent = "2.3"
+pdf_page_start = 11
+pdf_page_end = 11
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "2.3.2"
+slug = "sec-2-3-2"
+title = "FAC Inspection"
+parent = "2.3"
+pdf_page_start = 11
+pdf_page_end = 12
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "2.3.2.1"
+slug = "sec-2-3-2-1"
+title = "Third Party Damage"
+parent = "2.3.2"
+pdf_page_start = 12
+pdf_page_end = 12
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "2.3.3"
+slug = "sec-2-3-3"
+title = "Appeal Process"
+parent = "2.3"
+pdf_page_start = 12
+pdf_page_end = 12
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+# ─── PART 3: Contract Close Out Inspection Guidelines ────────────────────
+[[entries]]
+number = "part-3"
+slug = "part-3"
+title = "Part 3: Contract Close Out Inspection Guidelines"
+parent = ""
+pdf_page_start = 12
+pdf_page_end = 33
+has_tables = true
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3"
+slug = "sec-3"
+title = "Construction Completion Certificate (CCC) / Final Acceptance Certificate (FAC) Inspection Guidelines"
+parent = "part-3"
+pdf_page_start = 12
+pdf_page_end = 13
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.1"
+slug = "sec-3-1"
+title = "Inspection Requirements at CCC/FAC"
+parent = "3"
+pdf_page_start = 13
+pdf_page_end = 13
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.2"
+slug = "sec-3-2"
+title = "General Repair Requirements at CCC/FAC"
+parent = "3"
+pdf_page_start = 13
+pdf_page_end = 13
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+# ─── §3.3 Concrete Deficiencies (deficiency photo subsections) ──────────
+[[entries]]
+number = "3.3"
+slug = "sec-3-3"
+title = "Concrete Deficiencies at CCC/FAC"
+parent = "3"
+pdf_page_start = 14
+pdf_page_end = 21
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.3.1"
+slug = "sec-3-3-1"
+title = "Cracking"
+parent = "3.3"
+pdf_page_start = 14
+pdf_page_end = 14
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.3.2"
+slug = "sec-3-3-2"
+title = "Spalling / Mortar Flaking"
+parent = "3.3"
+pdf_page_start = 15
+pdf_page_end = 15
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.3.3"
+slug = "sec-3-3-3"
+title = "Gouging"
+parent = "3.3"
+pdf_page_start = 16
+pdf_page_end = 16
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.3.4"
+slug = "sec-3-3-4"
+title = "Vertical Displacement"
+parent = "3.3"
+pdf_page_start = 17
+pdf_page_end = 17
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.3.5"
+slug = "sec-3-3-5"
+title = "Joint Separation"
+parent = "3.3"
+pdf_page_start = 17
+pdf_page_end = 17
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.3.6"
+slug = "sec-3-3-6"
+title = "Ponding"
+parent = "3.3"
+pdf_page_start = 17
+pdf_page_end = 17
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.3.7"
+slug = "sec-3-3-7"
+title = "Disfigurement"
+parent = "3.3"
+pdf_page_start = 18
+pdf_page_end = 18
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.3.8"
+slug = "sec-3-3-8"
+title = "Undermining"
+parent = "3.3"
+pdf_page_start = 18
+pdf_page_end = 18
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.3.9"
+slug = "sec-3-3-9"
+title = "Linear Grade Deficiencies"
+parent = "3.3"
+pdf_page_start = 18
+pdf_page_end = 18
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.3.10"
+slug = "sec-3-3-10"
+title = "Crossfall"
+parent = "3.3"
+pdf_page_start = 19
+pdf_page_end = 19
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.3.11"
+slug = "sec-3-3-11"
+title = "Concrete Sidewalks"
+parent = "3.3"
+pdf_page_start = 19
+pdf_page_end = 19
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.3.12"
+slug = "sec-3-3-12"
+title = "Curb and Gutter"
+parent = "3.3"
+pdf_page_start = 20
+pdf_page_end = 20
+has_tables = false
+has_figures = true  # Typical Curb and Gutter Profile diagram (mm callouts)
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.3.13"
+slug = "sec-3-3-13"
+title = "Backfill Behind Curb and Gutter Repair Work"
+parent = "3.3"
+pdf_page_start = 20
+pdf_page_end = 20
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.3.14"
+slug = "sec-3-3-14"
+title = "General Concrete Repair Requirements"
+parent = "3.3"
+pdf_page_start = 21
+pdf_page_end = 21
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+# ─── §3.4 Asphalt Deficiencies ──────────────────────────────────────────
+[[entries]]
+number = "3.4"
+slug = "sec-3-4"
+title = "Asphalt Deficiencies at CCC/FAC"
+parent = "3"
+pdf_page_start = 21
+pdf_page_end = 26
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.4.1"
+slug = "sec-3-4-1"
+title = "Cracking"
+parent = "3.4"
+pdf_page_start = 22
+pdf_page_end = 22
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.4.2"
+slug = "sec-3-4-2"
+title = "Rutting"
+parent = "3.4"
+pdf_page_start = 22
+pdf_page_end = 22
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.4.3"
+slug = "sec-3-4-3"
+title = "Potholes"
+parent = "3.4"
+pdf_page_start = 23
+pdf_page_end = 23
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.4.4"
+slug = "sec-3-4-4"
+title = "Ponding"
+parent = "3.4"
+pdf_page_start = 23
+pdf_page_end = 23
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.4.5"
+slug = "sec-3-4-5"
+title = "Aggregate Loss / Raveling / Segregation"
+parent = "3.4"
+pdf_page_start = 24
+pdf_page_end = 24
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.4.6"
+slug = "sec-3-4-6"
+title = "Contamination"
+parent = "3.4"
+pdf_page_start = 24
+pdf_page_end = 24
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.4.7"
+slug = "sec-3-4-7"
+title = "Poor Tie-Ins"
+parent = "3.4"
+pdf_page_start = 24
+pdf_page_end = 24
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.4.8"
+slug = "sec-3-4-8"
+title = "Poor Construction Methods"
+parent = "3.4"
+pdf_page_start = 25
+pdf_page_end = 25
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.4.9"
+slug = "sec-3-4-9"
+title = "Linear Grade Deficiencies"
+parent = "3.4"
+pdf_page_start = 26
+pdf_page_end = 26
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.4.10"
+slug = "sec-3-4-10"
+title = "Asphalt Crack Sealing (Route & Seal)"
+parent = "3.4"
+pdf_page_start = 26
+pdf_page_end = 26
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+# ─── §3.5 Asphalt Repair ────────────────────────────────────────────────
+[[entries]]
+number = "3.5"
+slug = "sec-3-5"
+title = "Asphalt Repair Requirements at CCC/FAC"
+parent = "3"
+pdf_page_start = 26
+pdf_page_end = 27
+has_tables = true  # Table 3: Road Standards at CCC
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.5.1"
+slug = "sec-3-5-1"
+title = "General Asphalt Repair Requirements"
+parent = "3.5"
+pdf_page_start = 27
+pdf_page_end = 27
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.5.2"
+slug = "sec-3-5-2"
+title = "Road Repair Requirements"
+parent = "3.5"
+pdf_page_start = 27
+pdf_page_end = 27
+has_tables = true  # Table 3 lives here in body
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.5.3"
+slug = "sec-3-5-3"
+title = "Asphalt Trail/Alley Repair Requirements"
+parent = "3.5"
+pdf_page_start = 27
+pdf_page_end = 27
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+# ─── §3.6 Street Light Deficiencies ─────────────────────────────────────
+[[entries]]
+number = "3.6"
+slug = "sec-3-6"
+title = "Street Light Deficiencies at CCC/FAC"
+parent = "3"
+pdf_page_start = 27
+pdf_page_end = 28
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.6.1"
+slug = "sec-3-6-1"
+title = "Pole Base"
+parent = "3.6"
+pdf_page_start = 28
+pdf_page_end = 28
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.6.2"
+slug = "sec-3-6-2"
+title = "Luminaire Poles"
+parent = "3.6"
+pdf_page_start = 28
+pdf_page_end = 28
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.6.3"
+slug = "sec-3-6-3"
+title = "Luminaries"
+parent = "3.6"
+pdf_page_start = 28
+pdf_page_end = 28
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.6.4"
+slug = "sec-3-6-4"
+title = "Other"
+parent = "3.6"
+pdf_page_start = 28
+pdf_page_end = 28
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+# ─── §3.7 EPCOR Drainage ────────────────────────────────────────────────
+[[entries]]
+number = "3.7"
+slug = "sec-3-7"
+title = "EPCOR Drainage Deficiencies at CCC/FAC"
+parent = "3"
+pdf_page_start = 28
+pdf_page_end = 30
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.7.1"
+slug = "sec-3-7-1"
+title = "Examples of Unacceptable Practices for Drainage Infrastructure"
+parent = "3.7"
+pdf_page_start = 30
+pdf_page_end = 30
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+# ─── §3.8 Landscaping ───────────────────────────────────────────────────
+[[entries]]
+number = "3.8"
+slug = "sec-3-8"
+title = "Landscaping"
+parent = "3"
+pdf_page_start = 31
+pdf_page_end = 32
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.8.1"
+slug = "sec-3-8-1"
+title = "Formal Landscaping FAC Inspection"
+parent = "3.8"
+pdf_page_start = 32
+pdf_page_end = 32
+has_tables = false
+has_figures = true
+pdf_toc_listed = true
+
+# ─── §§3.9–3.12 Other infrastructure types ─────────────────────────────
+[[entries]]
+number = "3.9"
+slug = "sec-3-9"
+title = "Forestry"
+parent = "3"
+pdf_page_start = 33
+pdf_page_end = 33
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.10"
+slug = "sec-3-10"
+title = "Bridges"
+parent = "3"
+pdf_page_start = 33
+pdf_page_end = 33
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.11"
+slug = "sec-3-11"
+title = "EPCOR Water"
+parent = "3"
+pdf_page_start = 33
+pdf_page_end = 33
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+[[entries]]
+number = "3.12"
+slug = "sec-3-12"
+title = "Other Utilities — Power"
+parent = "3"
+pdf_page_start = 33
+pdf_page_end = 33
+has_tables = false
+has_figures = false
+pdf_toc_listed = true
+
+# ─── Appendix A (in PDF body but NOT in PDF TOC) ────────────────────────
+[[entries]]
+number = "sec-appendix-a"
+slug = "sec-appendix-a"
+title = "Appendix A"
+parent = ""
+pdf_page_start = 33
+pdf_page_end = 36
+has_tables = true
+has_figures = false
+pdf_toc_listed = false
+
+[[entries]]
+number = "sec-appendix-a-testing-frequencies"
+slug = "sec-appendix-a-testing-frequencies"
+title = "Testing Frequencies"
+parent = "sec-appendix-a"
+pdf_page_start = 33
+pdf_page_end = 35
+has_tables = true
+has_figures = false
+pdf_toc_listed = false
+
+[[entries]]
+number = "sec-appendix-a-qa"
+slug = "sec-appendix-a-qa"
+title = "Concrete Quality Assurance Testing"
+parent = "sec-appendix-a"
+pdf_page_start = 35
+pdf_page_end = 35
+has_tables = true
+has_figures = false
+pdf_toc_listed = false
+
+[[entries]]
+number = "sec-appendix-a-testing-details"
+slug = "sec-appendix-a-testing-details"
+title = "Testing Details"
+parent = "sec-appendix-a-qa"
+pdf_page_start = 35
+pdf_page_end = 35
+has_tables = false
+has_figures = false
+pdf_toc_listed = false
+
+[[entries]]
+number = "sec-appendix-a-acceptance"
+slug = "sec-appendix-a-acceptance"
+title = "Acceptance, Failure and Modification"
+parent = "sec-appendix-a-qa"
+pdf_page_start = 35
+pdf_page_end = 35
+has_tables = false
+has_figures = false
+pdf_toc_listed = false
+
+[[entries]]
+number = "sec-appendix-a-recoring"
+slug = "sec-appendix-a-recoring"
+title = "Asphalt Thickness Deficiencies — Re-coring"
+parent = "sec-appendix-a"
+pdf_page_start = 36
+pdf_page_end = 36
+has_tables = false
+has_figures = false
+pdf_toc_listed = false

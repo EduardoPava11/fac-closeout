@@ -1,0 +1,304 @@
+//! Per-role overview pages — `dist/role/{role_id}.html`.
+//!
+//! One page per swimlane (PM / Contractor / FAC Team). Each page mirrors the
+//! shape of `step_page.rs` but at role granularity: a coloured banner, the
+//! role's full responsibility prose lifted from §1.2 Table 1 (extracted from
+//! the rendered manual HTML), a list of every step in the role's swimlane
+//! linking to its `step/{id}.html`, and a footer.
+//!
+//! The diagram links to these pages via the SVG `<a class="fac-lane-link">`
+//! wrappers in `diagram_render.rs`.
+
+use maud::{html, Markup, PreEscaped, DOCTYPE};
+use std::collections::BTreeMap;
+use std::fs;
+
+use crate::manual::Manual;
+use crate::model::Model;
+
+const CSS: &str = crate::assets::STYLESHEET;
+
+struct RoleEntry {
+    /// Lane id from the model (e.g. "pm")
+    id: &'static str,
+    /// Display name for the page heading
+    title: &'static str,
+    /// One-line responsibility short
+    short: &'static str,
+    /// Long responsibility prose pulled from §1.2 Table 1
+    long: &'static str,
+}
+
+const ROLES: &[RoleEntry] = &[
+    RoleEntry {
+        id: "pm",
+        title: "City Project Manager (PM)",
+        short: "Manages delivery of the Work as the City's representative.",
+        long: "The Project Manager responsible to manage the delivery of the Work as a representative of the City. Has discretion over Conditions Preventing Inspection, scheduling, and authority during deficiency-list appeals to add or subtract items.",
+    },
+    RoleEntry {
+        id: "fac_team",
+        title: "FAC Team — Contract Close Out (Inspector)",
+        short: "Observe, check, record, report.",
+        long: "Ensures work is performed and improvements are constructed in accordance with the Standards and Engineering Drawings by conducting site visits, monitoring work, and providing guidance. The primary responsibility of the Contract Close Out Team is to observe, check, record and report. The inspector does not have the authority to direct or manage the contractors or the work they perform beyond the methods defined in this guideline and the Construction Contract. Consequently, they cannot be held responsible for any non-compliance or corrections that may be required.",
+    },
+    RoleEntry {
+        id: "contractor",
+        title: "Contractor",
+        short: "Constructs the improvements per design and Standards.",
+        long: "The company under contract to construct the improvements as per the design and the Design & Construction Standards. Responsible for safety on site during close-out inspections and for repairing deficiencies within Contract timelines. The Prime Contractor party is responsible for all Safety requirements for the Work as defined in the Contract.",
+    },
+];
+
+/// Hand-curated mapping of timings each role *owns*. Pulled from the manual's
+/// timing references: which role is the actor that the deadline binds.
+struct RoleTiming {
+    label: &'static str,
+    event: &'static str,
+    section: &'static str,
+}
+const PM_TIMINGS: &[RoleTiming] = &[
+    RoleTiming {
+        label: "30 days",
+        event: "Schedule CCC inspection after approved request",
+        section: "2-1-2",
+    },
+    RoleTiming {
+        label: "30 days",
+        event: "Schedule FAC inspection after approved request",
+        section: "2-3-2",
+    },
+    RoleTiming {
+        label: "14 days",
+        event: "Re-inspect site after appeal",
+        section: "2-1-4",
+    },
+    RoleTiming {
+        label: "14 days",
+        event: "Provide final deficiency list after appeal",
+        section: "2-1-4",
+    },
+    RoleTiming {
+        label: "14 days",
+        event: "Issue inspection report",
+        section: "2-3-1",
+    },
+];
+const CONTRACTOR_TIMINGS: &[RoleTiming] = &[
+    RoleTiming {
+        label: "48 hours",
+        event: "Written notice before any repair",
+        section: "2-1-3",
+    },
+    RoleTiming {
+        label: "30 days",
+        event: "Repair warranty deficiencies",
+        section: "2-2-1",
+    },
+    RoleTiming {
+        label: "24 hours",
+        event: "Repair emergency deficiencies during warranty",
+        section: "2-2-1",
+    },
+    RoleTiming {
+        label: "90 days",
+        event: "Apply for FAC after maintenance expiry",
+        section: "2-3-1",
+    },
+    RoleTiming {
+        label: "120 days",
+        event: "Notice prior to warranty expiration",
+        section: "2-3-2",
+    },
+    RoleTiming {
+        label: "30 days",
+        event: "Start FAC repairs after report",
+        section: "2-3-2",
+    },
+    RoleTiming {
+        label: "14 days",
+        event: "Appeal CCC or FAC deficiency list",
+        section: "2-1-4",
+    },
+];
+const FAC_TEAM_TIMINGS: &[RoleTiming] = &[
+    RoleTiming {
+        label: "30 days",
+        event: "Conduct CCC inspection after approved request",
+        section: "2-1-2",
+    },
+    RoleTiming {
+        label: "30 days",
+        event: "Conduct FAC inspection after approved request",
+        section: "2-3-2",
+    },
+    RoleTiming {
+        label: "14 days",
+        event: "Issue FAC inspection report",
+        section: "2-3-1",
+    },
+];
+
+fn timings_for(role_id: &str) -> &'static [RoleTiming] {
+    match role_id {
+        "pm" => PM_TIMINGS,
+        "contractor" => CONTRACTOR_TIMINGS,
+        "fac_team" => FAC_TEAM_TIMINGS,
+        _ => &[],
+    }
+}
+
+pub fn render_all(
+    out_dir: &str,
+    diagram_id: &str,
+    model: &Model,
+    manual: &Manual,
+) -> anyhow::Result<usize> {
+    let dir = format!("{out_dir}/role");
+    fs::create_dir_all(&dir)?;
+
+    // Build a step-id → label map so we can list steps in each lane.
+    let label_by_id: BTreeMap<&str, &str> = model
+        .step
+        .iter()
+        .filter(|s| s.diagram == diagram_id)
+        .map(|s| (s.id.as_str(), s.label.as_str()))
+        .collect();
+
+    let mut count = 0usize;
+    for role in ROLES {
+        let steps_in_lane: Vec<(&str, &str)> = model
+            .step
+            .iter()
+            .filter(|s| s.diagram == diagram_id && s.lane == role.id)
+            .filter_map(|s| Some((s.id.as_str(), *label_by_id.get(s.id.as_str())?)))
+            .collect();
+
+        let html_doc = render_one(role, &steps_in_lane, manual);
+        let path = format!("{dir}/{}.html", role.id);
+        let mut output = String::with_capacity(html_doc.0.len() + 3);
+        output.push('\u{FEFF}');
+        output.push_str(&html_doc.0);
+        fs::write(&path, &output)?;
+        count += 1;
+    }
+    Ok(count)
+}
+
+fn render_one(role: &RoleEntry, steps_in_lane: &[(&str, &str)], _manual: &Manual) -> Markup {
+    let title = format!("{} — Role overview", role.title);
+    let role_class = format!("role-{}", role.id);
+    let timings = timings_for(role.id);
+
+    html! {
+        (DOCTYPE)
+        html lang="en" {
+            head {
+                meta charset="utf-8";
+                meta name="viewport" content="width=device-width, initial-scale=1";
+                meta name="color-scheme" content="light";
+                title { (title) }
+                style { (PreEscaped(CSS)) }
+            }
+            body.role-page.(role_class.clone()) {
+                header.step-topbar {
+                    div.topbar-inner {
+                        a.btn-link.back-to-diagram href="../process.html" { "← Back to diagram" }
+                        div.brand.brand-compact {
+                            span.brand-mark { "FAC" }
+                            div.brand-text {
+                                div.brand-title { "Transportation Contract Close-Out" }
+                            }
+                        }
+                        div.topbar-actions {
+                            a.btn-link href="../manual.html" { "Full manual" }
+                            a.btn-link href="../closeout_manual_2023.pdf" target="_blank" rel="noopener" { "PDF ↗" }
+                        }
+                    }
+                }
+
+                main.role-main {
+                    article.role-doc {
+                        div.role-banner.(role_class.clone()) {
+                            div.role-banner-tag { "Role" }
+                            h1.role-banner-title { (role.title) }
+                            p.role-banner-short { (role.short) }
+                        }
+
+                        section.role-section id="responsibilities" {
+                            h2 { "Responsibilities" }
+                            p.role-prose { (role.long) }
+                            p.role-cite {
+                                "Source: "
+                                a href="../manual.html#sec-1-2" { "§1.2 Roles & Responsibilities (Table 1)" }
+                                @if role.id == "contractor" {
+                                    " · "
+                                    a href="../manual.html#sec-1-3" { "§1.3 Safety" }
+                                }
+                            }
+                        }
+
+                        section.role-section id="steps" {
+                            h2 { "Steps in this swimlane" }
+                            p.role-section-lead {
+                                "Every step in the FAC General Process diagram that belongs to this role. "
+                                "Click any step to open its plain-language guide and the cited manual section."
+                            }
+                            @if steps_in_lane.is_empty() {
+                                p.no-steps { "No steps modeled for this role yet." }
+                            } @else {
+                                ul.role-step-list {
+                                    @for (sid, label) in steps_in_lane {
+                                        li.role-step-item.(role_class.clone()) {
+                                            a.role-step-link href=(format!("../step/{}.html", sid)) {
+                                                span.role-step-label { (label) }
+                                                span.role-step-arrow { "→" }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        section.role-section id="timings" {
+                            h2 { "Timings this role owns" }
+                            p.role-section-lead {
+                                "Every clock that runs against this role during the close-out process. "
+                                "Each row links to its governing manual section."
+                            }
+                            @if timings.is_empty() {
+                                p.no-steps { "No role-specific timings recorded." }
+                            } @else {
+                                ul.role-timings {
+                                    @for t in timings {
+                                        li.role-timing-row {
+                                            span.role-timing-label { (t.label) }
+                                            span.role-timing-event { (t.event) }
+                                            a.role-timing-section href=(format!("../manual.html#sec-{}", t.section)) {
+                                                "§" (t.section.replace('-', "."))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                footer.site-footer {
+                    div.footer-inner {
+                        div.footer-row {
+                            "Source: "
+                            a href="../closeout_manual_2023.pdf" target="_blank" rel="noopener" { "2023 Transportation Contract Close-Out Manual (PDF)" }
+                            " " (PreEscaped("&middot;")) " "
+                            a href="../manual.html" { "Full manual (single page)" }
+                        }
+                        div.footer-row.muted {
+                            "General explanatory resource. The Manual and the executed Contract Documents govern."
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

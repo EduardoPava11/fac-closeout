@@ -1,0 +1,143 @@
+# Quick reference data for the sticky card at the top of the right pane.
+# Pills link to their `ref_section` anchor in the manual ("§2.1.2" → "sec-2-1-2").
+# Source: 2023 Transportation Contract Close-Out Manual.
+
+# ─── Timings ─────────────────────────────────────────────────────────────────
+[[timing]]
+label       = "30 days"
+event       = "CCC inspection scheduled"
+ref_section = "2.1.2"
+
+[[timing]]
+label       = "48 hours"
+event       = "Written notice before any repair"
+ref_section = "2.1.3"
+
+[[timing]]
+label       = "14 days"
+event       = "Appeal window (CCC & FAC)"
+ref_section = "2.1.4"
+
+[[timing]]
+label       = "30 days"
+event       = "Warranty deficiency repair"
+ref_section = "2.2.1"
+
+[[timing]]
+label       = "24 hours"
+event       = "Emergency repair during warranty"
+ref_section = "2.2.1"
+
+[[timing]]
+label       = "90 days"
+event       = "FAC application after maintenance expiry"
+ref_section = "2.3.1"
+
+[[timing]]
+label       = "120 days"
+event       = "Notice prior to warranty expiration"
+ref_section = "2.3.2"
+
+[[timing]]
+label       = "30 days"
+event       = "FAC repair start after report"
+ref_section = "2.3.2"
+
+# ─── Thresholds ──────────────────────────────────────────────────────────────
+[[threshold]]
+metric      = "Concrete crack width"
+limit       = "> 1.2 mm"
+action      = "Replace"
+ref_section = "3.3.1"
+
+[[threshold]]
+metric      = "Concrete crack length"
+limit       = "> 300 mm"
+action      = "Replace"
+ref_section = "3.3.1"
+
+[[threshold]]
+metric      = "Vertical displacement"
+limit       = "> 5 mm"
+action      = "Replace"
+ref_section = "3.3.4"
+
+[[threshold]]
+metric      = "Joint separation"
+limit       = "> 10 mm"
+action      = "Replace"
+ref_section = "3.3.5"
+
+[[threshold]]
+metric      = "Concrete ponding (walking surface)"
+limit       = "Zero tolerance"
+action      = "Replace"
+ref_section = "3.3.6"
+
+[[threshold]]
+metric      = "Sidewalk crossfall"
+limit       = "< 1.0% or > 4.0%"
+action      = "Replace"
+ref_section = "3.3.10"
+
+[[threshold]]
+metric      = "Concrete linear grade"
+limit       = "± 0.2%"
+action      = "Replace"
+ref_section = "3.3.9"
+
+[[threshold]]
+metric      = "Asphalt linear grade"
+limit       = "± 0.1%"
+action      = "Repair"
+ref_section = "3.4.9"
+
+[[threshold]]
+metric      = "Asphalt-curb separation"
+limit       = "> 6 mm"
+action      = "Repair"
+ref_section = "3.4.1"
+
+[[threshold]]
+metric      = "Asphalt repair width (min)"
+limit       = "≥ 1.2 m"
+action      = "Rectangular/square cuts only"
+ref_section = "3.5.1"
+
+[[threshold]]
+metric      = "Manhole frame elevation"
+limit       = "≤ 6 mm from road"
+action      = "Adjust"
+ref_section = "3.7"
+
+[[threshold]]
+metric      = "Pole powdercoat damage"
+limit       = "> 700 mm² (toonie)"
+action      = "Repair"
+ref_section = "3.6.2"
+
+# ─── Permits & Notices ───────────────────────────────────────────────────────
+[[permit]]
+name        = "OSCAM Permit"
+when        = "1 week prior to repair work"
+ref_section = "3.2"
+
+[[permit]]
+name        = "Public Tree Permit"
+when        = "Any work within 5 m of boulevard tree (or 10 m of natural stand)"
+ref_section = "3.9"
+
+[[permit]]
+name        = "Written notice to City"
+when        = "48 hours before any work"
+ref_section = "3.2"
+
+[[permit]]
+name        = "Notice to occupants"
+when        = "48 hours before parking/driveway impact"
+ref_section = "3.2"
+
+[[permit]]
+name        = "Repair debris cleanup"
+when        = "Within 24 hours of completion"
+ref_section = "3.2"

@@ -1,0 +1,452 @@
+# Deficiency-photo catalogue. One entry per image in `content/images/`,
+# cross-referenced to the PDF manual section that defines it as a
+# deficiency. Consumed by Section D (the redesigned filterable photo
+# library) and validated against `manual_index.toml` by
+# `src/deficiencies.rs::tests`.
+#
+# Schema:
+#   file                — basename in content/images/ (and dist/images/).
+#   material            — "asphalt" | "concrete" | "drainage" |
+#                          "streetlight" | "inspection".
+#   defect_type         — snake_case identifier; defect families group by
+#                          this in the gallery UI.
+#   severity_hint       — EDITORIAL. "major" for every deficiency photo
+#                          (the manual presents these as examples of
+#                          unacceptable conditions); "na" for the two
+#                          inspection-readiness photos that aren't
+#                          deficiency examples. A senior City inspector
+#                          should refine this field on a per-photo basis
+#                          before it informs anything user-facing — see
+#                          CLAUDE.md for the editorial caveat.
+#   manual_section_ref  — must resolve to an entry in manual_index.toml
+#                          by `number`. Test enforces this.
+#   caption             — short human-readable label for the gallery card.
+#   alt_text            — full sentence for screen readers.
+
+# ─── §3.4 Asphalt deficiencies ─────────────────────────────────────────
+[[entries]]
+file = "asphalt-aggregate-loss-1.jpg"
+material = "asphalt"
+defect_type = "aggregate_loss"
+severity_hint = "major"
+manual_section_ref = "3.4.5"
+caption = "Aggregate loss / raveling"
+alt_text = "Asphalt surface with extensive loss of fine aggregate, exposing larger stones and creating a rough texture."
+
+[[entries]]
+file = "asphalt-aggregate-loss-2.jpg"
+material = "asphalt"
+defect_type = "aggregate_loss"
+severity_hint = "major"
+manual_section_ref = "3.4.5"
+caption = "Aggregate loss, advanced"
+alt_text = "Asphalt with advanced raveling and segregation; surface texture severely degraded."
+
+[[entries]]
+file = "asphalt-alligator-cracking.jpg"
+material = "asphalt"
+defect_type = "alligator_cracking"
+severity_hint = "major"
+manual_section_ref = "3.4.1"
+caption = "Alligator cracking"
+alt_text = "Interconnected polygonal cracks in asphalt resembling alligator skin, indicating fatigue failure of the pavement structure."
+
+[[entries]]
+file = "asphalt-contamination-chemical.jpg"
+material = "asphalt"
+defect_type = "contamination"
+severity_hint = "major"
+manual_section_ref = "3.4.6"
+caption = "Chemical contamination"
+alt_text = "Dark staining on asphalt from chemical or fuel spill, softening the binder."
+
+[[entries]]
+file = "asphalt-contamination-foreign-1.jpg"
+material = "asphalt"
+defect_type = "contamination"
+severity_hint = "major"
+manual_section_ref = "3.4.6"
+caption = "Foreign material in asphalt"
+alt_text = "Foreign material embedded in or scattered across asphalt surface."
+
+[[entries]]
+file = "asphalt-contamination-foreign-2.jpg"
+material = "asphalt"
+defect_type = "contamination"
+severity_hint = "major"
+manual_section_ref = "3.4.6"
+caption = "Foreign material, second view"
+alt_text = "Second view of foreign material contamination on asphalt surface."
+
+[[entries]]
+file = "asphalt-crack.jpg"
+material = "asphalt"
+defect_type = "cracking"
+severity_hint = "major"
+manual_section_ref = "3.4.1"
+caption = "Asphalt cracking"
+alt_text = "Asphalt surface crack of meaningful width and length, exceeding repair thresholds."
+
+[[entries]]
+file = "asphalt-longitudinal-crack.jpg"
+material = "asphalt"
+defect_type = "cracking"
+severity_hint = "major"
+manual_section_ref = "3.4.1"
+caption = "Longitudinal asphalt crack"
+alt_text = "Longitudinal crack running parallel to the direction of travel, typical of construction-joint failure."
+
+[[entries]]
+file = "asphalt-open-joints.jpg"
+material = "asphalt"
+defect_type = "poor_tie_in"
+severity_hint = "major"
+manual_section_ref = "3.4.7"
+caption = "Open construction joints"
+alt_text = "Open longitudinal joints between adjacent asphalt lifts, indicating poor tie-in."
+
+[[entries]]
+file = "asphalt-ponding-residential.jpg"
+material = "asphalt"
+defect_type = "ponding"
+severity_hint = "major"
+manual_section_ref = "3.4.4"
+caption = "Ponding on residential road"
+alt_text = "Standing water on residential asphalt surface, indicating insufficient drainage slope."
+
+[[entries]]
+file = "asphalt-ponding-trail.jpg"
+material = "asphalt"
+defect_type = "ponding"
+severity_hint = "major"
+manual_section_ref = "3.4.4"
+caption = "Ponding on asphalt trail"
+alt_text = "Standing water on asphalt trail surface."
+
+[[entries]]
+file = "asphalt-ponding-with-debris.jpg"
+material = "asphalt"
+defect_type = "ponding"
+severity_hint = "major"
+manual_section_ref = "3.4.4"
+caption = "Ponding with accumulated debris"
+alt_text = "Ponding on asphalt with leaves and debris accumulating in the low spot."
+
+[[entries]]
+file = "asphalt-pothole.jpg"
+material = "asphalt"
+defect_type = "pothole"
+severity_hint = "major"
+manual_section_ref = "3.4.3"
+caption = "Pothole"
+alt_text = "Distinct hole in asphalt surface exposing underlying base material."
+
+[[entries]]
+file = "asphalt-rutting-1.jpg"
+material = "asphalt"
+defect_type = "rutting"
+severity_hint = "major"
+manual_section_ref = "3.4.2"
+caption = "Rutting in wheel paths"
+alt_text = "Longitudinal depressions in the asphalt wheel paths from traffic-load deformation."
+
+[[entries]]
+file = "asphalt-rutting-measured.jpg"
+material = "asphalt"
+defect_type = "rutting"
+severity_hint = "major"
+manual_section_ref = "3.4.2"
+caption = "Rutting with measurement"
+alt_text = "Rutted asphalt with a straight edge laid across the rut for depth measurement."
+
+[[entries]]
+file = "asphalt-tie-in-cracked-edge.jpg"
+material = "asphalt"
+defect_type = "poor_tie_in"
+severity_hint = "major"
+manual_section_ref = "3.4.7"
+caption = "Cracked edge at tie-in"
+alt_text = "Asphalt tie-in to adjacent surface with cracked edge along the joint."
+
+[[entries]]
+file = "asphalt-tie-in-uneven-joint.jpg"
+material = "asphalt"
+defect_type = "poor_tie_in"
+severity_hint = "major"
+manual_section_ref = "3.4.7"
+caption = "Uneven joint at tie-in"
+alt_text = "Asphalt tie-in joint with vertical offset between adjacent surfaces."
+
+# ─── §3.3 Concrete deficiencies ────────────────────────────────────────
+[[entries]]
+file = "concrete-crossfall-curbramp-high.jpg"
+material = "concrete"
+defect_type = "crossfall"
+severity_hint = "major"
+manual_section_ref = "3.3.10"
+caption = "Crossfall too high on curb ramp"
+alt_text = "Concrete curb ramp with crossfall exceeding the 4.0% maximum."
+
+[[entries]]
+file = "concrete-crossfall-gutter-low.jpg"
+material = "concrete"
+defect_type = "crossfall"
+severity_hint = "major"
+manual_section_ref = "3.3.10"
+caption = "Crossfall too low at gutter"
+alt_text = "Concrete gutter with crossfall below the 1.0% minimum."
+
+[[entries]]
+file = "concrete-crossfall-sidewalk-high.jpg"
+material = "concrete"
+defect_type = "crossfall"
+severity_hint = "major"
+manual_section_ref = "3.3.10"
+caption = "Sidewalk crossfall too high"
+alt_text = "Concrete sidewalk with crossfall exceeding the 4.0% maximum."
+
+[[entries]]
+file = "concrete-crossfall-sidewalk-low.jpg"
+material = "concrete"
+defect_type = "crossfall"
+severity_hint = "major"
+manual_section_ref = "3.3.10"
+caption = "Sidewalk crossfall too low"
+alt_text = "Concrete sidewalk with crossfall below the 1.0% minimum."
+
+[[entries]]
+file = "concrete-curb-gutter-profile.jpg"
+material = "concrete"
+defect_type = "curb_gutter_profile"
+severity_hint = "major"
+manual_section_ref = "3.3.12"
+caption = "Typical curb and gutter profile"
+alt_text = "Technical diagram of curb-and-gutter cross-section with millimeter callouts."
+
+[[entries]]
+file = "concrete-failed-route-seal.jpg"
+material = "asphalt"
+defect_type = "route_seal_failure"
+severity_hint = "major"
+manual_section_ref = "3.4.10"
+caption = "Failed route-and-seal"
+alt_text = "Failed asphalt route-and-seal crack treatment; sealant has lost adhesion to the routed walls."
+
+[[entries]]
+file = "concrete-gouging-1.jpg"
+material = "concrete"
+defect_type = "gouging"
+severity_hint = "major"
+manual_section_ref = "3.3.3"
+caption = "Concrete gouging"
+alt_text = "Linear gouge in concrete surface, exceeding repair thresholds."
+
+[[entries]]
+file = "concrete-gouging-curb.jpg"
+material = "concrete"
+defect_type = "gouging"
+severity_hint = "major"
+manual_section_ref = "3.3.3"
+caption = "Gouging on curb face"
+alt_text = "Gouge damage to the face of a concrete curb."
+
+[[entries]]
+file = "concrete-joint-separation.jpg"
+material = "concrete"
+defect_type = "joint_separation"
+severity_hint = "major"
+manual_section_ref = "3.3.5"
+caption = "Joint separation"
+alt_text = "Wide separation between adjacent concrete slabs, exceeding 10 mm."
+
+[[entries]]
+file = "concrete-longitudinal-cracking.jpg"
+material = "concrete"
+defect_type = "cracking"
+severity_hint = "major"
+manual_section_ref = "3.3.1"
+caption = "Longitudinal cracking"
+alt_text = "Concrete with longitudinal crack exceeding 1.2 mm width or 300 mm length thresholds."
+
+[[entries]]
+file = "concrete-loss-crossfall.jpg"
+material = "concrete"
+defect_type = "crossfall"
+severity_hint = "major"
+manual_section_ref = "3.3.10"
+caption = "Loss of crossfall (settlement)"
+alt_text = "Concrete surface that has settled, resulting in loss of the originally specified crossfall."
+
+[[entries]]
+file = "concrete-ponding-driveway.jpg"
+material = "concrete"
+defect_type = "ponding"
+severity_hint = "major"
+manual_section_ref = "3.3.6"
+caption = "Ponding on concrete driveway"
+alt_text = "Standing water on a concrete driveway, indicating zero-tolerance ponding."
+
+[[entries]]
+file = "concrete-ponding-walk.jpg"
+material = "concrete"
+defect_type = "ponding"
+severity_hint = "major"
+manual_section_ref = "3.3.6"
+caption = "Ponding on walking surface"
+alt_text = "Standing water on a concrete walking surface, exceeding zero-tolerance threshold."
+
+[[entries]]
+file = "concrete-spalling-1.jpg"
+material = "concrete"
+defect_type = "spalling"
+severity_hint = "major"
+manual_section_ref = "3.3.2"
+caption = "Concrete spalling"
+alt_text = "Concrete surface with spalling — surface mortar has flaked or chipped away from the aggregate."
+
+[[entries]]
+file = "concrete-spalling-2.jpg"
+material = "concrete"
+defect_type = "spalling"
+severity_hint = "major"
+manual_section_ref = "3.3.2"
+caption = "Concrete spalling, second example"
+alt_text = "Concrete with advanced spalling exposing aggregate over a larger area."
+
+[[entries]]
+file = "concrete-spalling-raveled.jpg"
+material = "concrete"
+defect_type = "spalling"
+severity_hint = "major"
+manual_section_ref = "3.3.2"
+caption = "Spalling progressing to raveling"
+alt_text = "Concrete surface with spalling that has progressed to surface raveling of the aggregate."
+
+[[entries]]
+file = "concrete-undermining-1.jpg"
+material = "concrete"
+defect_type = "undermining"
+severity_hint = "major"
+manual_section_ref = "3.3.8"
+caption = "Undermining"
+alt_text = "Erosion of base material beneath concrete edge, creating a void."
+
+[[entries]]
+file = "concrete-undermining-2.jpg"
+material = "concrete"
+defect_type = "undermining"
+severity_hint = "major"
+manual_section_ref = "3.3.8"
+caption = "Undermining, second view"
+alt_text = "Further view of base-material erosion under a concrete edge."
+
+[[entries]]
+file = "concrete-vertical-displacement.jpg"
+material = "concrete"
+defect_type = "vertical_displacement"
+severity_hint = "major"
+manual_section_ref = "3.3.4"
+caption = "Vertical displacement"
+alt_text = "Vertical offset between adjacent concrete slabs, exceeding the 5 mm threshold."
+
+[[entries]]
+file = "concrete-wide-crack-chipped.jpg"
+material = "concrete"
+defect_type = "cracking"
+severity_hint = "major"
+manual_section_ref = "3.3.1"
+caption = "Wide crack with chipped edges"
+alt_text = "Wide concrete crack with chipping along its edges, exceeding both width and edge-condition thresholds."
+
+# ─── §3.7 EPCOR Drainage deficiencies ──────────────────────────────────
+[[entries]]
+file = "drainage-broken-cb-barrel.jpg"
+material = "drainage"
+defect_type = "broken_cb_barrel"
+severity_hint = "major"
+manual_section_ref = "3.7.1"
+caption = "Broken catch-basin barrel"
+alt_text = "Damaged catch-basin barrel section — unacceptable drainage condition."
+
+[[entries]]
+file = "drainage-debris.jpg"
+material = "drainage"
+defect_type = "debris"
+severity_hint = "major"
+manual_section_ref = "3.7.1"
+caption = "Debris in drainage structure"
+alt_text = "Debris accumulated inside drainage infrastructure, preventing proper flow."
+
+[[entries]]
+file = "drainage-frame-tolerance.jpg"
+material = "drainage"
+defect_type = "frame_elevation"
+severity_hint = "major"
+manual_section_ref = "3.7"
+caption = "Manhole frame out of tolerance"
+alt_text = "Manhole frame elevation exceeds the 6 mm tolerance from the surrounding road surface."
+
+[[entries]]
+file = "drainage-rubber-riser.jpg"
+material = "drainage"
+defect_type = "improper_riser"
+severity_hint = "major"
+manual_section_ref = "3.7.1"
+caption = "Improper rubber riser"
+alt_text = "Rubber riser used in place of an approved concrete or steel riser — unacceptable practice."
+
+[[entries]]
+file = "drainage-trim-lead.jpg"
+material = "drainage"
+defect_type = "improper_trim"
+severity_hint = "major"
+manual_section_ref = "3.7"
+caption = "Improper trim/lead at frame"
+alt_text = "Improper trim or lead detail at drainage frame perimeter."
+
+# ─── §3.6 Street Light deficiencies ────────────────────────────────────
+[[entries]]
+file = "streetlight-galvanizing-damage.jpg"
+material = "streetlight"
+defect_type = "galvanizing_damage"
+severity_hint = "major"
+manual_section_ref = "3.6.2"
+caption = "Galvanizing damage on luminaire pole"
+alt_text = "Damage to the galvanizing on a luminaire pole, exposing bare steel."
+
+[[entries]]
+file = "streetlight-hand-hole-cover.jpg"
+material = "streetlight"
+defect_type = "hand_hole_cover"
+severity_hint = "major"
+manual_section_ref = "3.6.1"
+caption = "Damaged hand-hole cover"
+alt_text = "Missing or damaged hand-hole cover on a pole base."
+
+[[entries]]
+file = "streetlight-pole-base-damaged.jpg"
+material = "streetlight"
+defect_type = "pole_base_damage"
+severity_hint = "major"
+manual_section_ref = "3.6.1"
+caption = "Damaged pole base"
+alt_text = "Concrete pole base with visible damage exceeding repair thresholds."
+
+# ─── §3.1 Inspection readiness (not deficiency examples) ───────────────
+[[entries]]
+file = "inspection-not-ready-debris.jpg"
+material = "inspection"
+defect_type = "site_not_ready"
+severity_hint = "na"
+manual_section_ref = "3.1"
+caption = "Site not ready: debris present"
+alt_text = "Construction site with construction debris still on surfaces — not ready for CCC/FAC inspection."
+
+[[entries]]
+file = "inspection-not-ready-flooded.jpg"
+material = "inspection"
+defect_type = "site_not_ready"
+severity_hint = "na"
+manual_section_ref = "3.1"
+caption = "Site not ready: flooded"
+alt_text = "Construction site with surfaces under standing water — not ready for inspection."

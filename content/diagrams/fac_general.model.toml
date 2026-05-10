@@ -1,0 +1,830 @@
+schema_version = 2
+source_file    = "fac_process.drawio"
+source_page    = "General Process"
+extracted_on   = "2026-05-09"
+extracted_by   = "drawio strip pass v2 (per-diagram split, source_cell round-trip)"
+
+# Stable IDs (snake_case) decouple the renderer from drawio's volatile cell IDs.
+# `source_cell` keeps the original drawio cell ID for round-trip back to the
+# diagram. `branch_label_cell` records the orphan "Yes"/"No" text cell that
+# annotates a decision branch.
+# Cross-references to the closeout manual are `proposed = true` until the
+# manual transcription lands and a human signs off.
+
+# ─────────────────────────────────────────────────────────────────────────────
+# DIAGRAM — General Process (the FAC closeout swim-lane)
+# ─────────────────────────────────────────────────────────────────────────────
+
+[[diagram]]
+id               = "fac_general"
+title            = "FAC Process — General"
+source_page      = "General Process"
+order            = 1
+governing_source = "manual:2"
+governing_note   = """
+PDF Part 2 (Certification) of the 2023 Transportation Contract Close-Out \
+Manual governs, especially §2.1 (CCC), §2.2 (Warranty Period), and §2.3 (FAC). \
+Diagram is a visual aid; in the event of any discrepancy with executed Contract \
+Documents, the Contract Documents and the Manual govern.
+"""
+
+# ── Lanes ────────────────────────────────────────────────────────────────────
+
+[[lane]]
+diagram     = "fac_general"
+id          = "pm"
+title       = "Project Manager (PM)"
+source_cell = "7nKchUjbEyy5DpfgFj43-1"
+order       = 1
+
+[[lane]]
+diagram     = "fac_general"
+id          = "fac_team"
+title       = "FAC Team"
+source_cell = "7nKchUjbEyy5DpfgFj43-3"
+order       = 2
+
+[[lane]]
+diagram     = "fac_general"
+id          = "contractor"
+title       = "Contractor"
+source_cell = "7nKchUjbEyy5DpfgFj43-13"
+order       = 3
+
+# ── Steps ────────────────────────────────────────────────────────────────────
+
+# PM lane
+[[step]]
+diagram     = "fac_general"
+id          = "ccc_released"
+lane        = "pm"
+source_cell = "7nKchUjbEyy5DpfgFj43-2"
+kind        = "action"
+label       = "CCC Released (details warranty start date and length)"
+
+[[step]]
+diagram     = "fac_general"
+id          = "pm_send_fac_contractor"
+lane        = "pm"
+source_cell = "7nKchUjbEyy5DpfgFj43-5"
+kind        = "action"
+label       = "Send to FAC team and Contractor"
+
+[[step]]
+diagram     = "fac_general"
+id          = "pm_complete_intake"
+lane        = "pm"
+source_cell = "7nKchUjbEyy5DpfgFj43-10"
+kind        = "action"
+label       = "Complete FAC intake form"
+
+# FAC Team lane
+[[step]]
+diagram     = "fac_general"
+id          = "fac_receive_ccc"
+lane        = "fac_team"
+source_cell = "7nKchUjbEyy5DpfgFj43-4"
+kind        = "action"
+label       = "Receive CCC"
+
+[[step]]
+diagram     = "fac_general"
+id          = "fac_send_intake_to_pm"
+lane        = "fac_team"
+source_cell = "7nKchUjbEyy5DpfgFj43-8"
+kind        = "action"
+label       = "Send FAC Intake Form to PM"
+
+[[step]]
+diagram     = "fac_general"
+id          = "fac_track_warranty"
+lane        = "fac_team"
+source_cell = "7nKchUjbEyy5DpfgFj43-11"
+kind        = "action"
+label       = "Track Warranty Period"
+
+[[step]]
+diagram     = "fac_general"
+id          = "fac_receive_inspection_request"
+lane        = "fac_team"
+source_cell = "7nKchUjbEyy5DpfgFj43-25"
+kind        = "action"
+label       = "Receive inspection request from contractor"
+
+[[step]]
+diagram     = "fac_general"
+id          = "site_ready"
+lane        = "fac_team"
+source_cell = "7nKchUjbEyy5DpfgFj43-38"
+kind        = "decision"
+label       = "Site ready for inspection?"
+
+[[step]]
+diagram     = "fac_general"
+id          = "required_inspections"
+lane        = "fac_team"
+source_cell = "7nKchUjbEyy5DpfgFj43-45"
+kind        = "action"
+label       = "Required inspections"
+
+[[step]]
+diagram     = "fac_general"
+id          = "infra_surface"
+lane        = "fac_team"
+source_cell = "7nKchUjbEyy5DpfgFj43-51"
+kind        = "decision"
+label       = "Surface Infrastructure?"
+
+[[step]]
+diagram     = "fac_general"
+id          = "infra_drainage"
+lane        = "fac_team"
+source_cell = "7nKchUjbEyy5DpfgFj43-50"
+kind        = "decision"
+label       = "Drainage Infrastructure?"
+
+[[step]]
+diagram     = "fac_general"
+id          = "infra_landscape"
+lane        = "fac_team"
+source_cell = "7nKchUjbEyy5DpfgFj43-52"
+kind        = "decision"
+label       = "Landscape Infrastructure?"
+
+[[step]]
+diagram     = "fac_general"
+id          = "infra_electrical"
+lane        = "fac_team"
+source_cell = "7nKchUjbEyy5DpfgFj43-53"
+kind        = "decision"
+label       = "Electrical Infrastructure?"
+
+[[step]]
+diagram     = "fac_general"
+id          = "infra_structures"
+lane        = "fac_team"
+source_cell = "7nKchUjbEyy5DpfgFj43-73"
+kind        = "decision"
+label       = "Structures Infrastructure?"
+
+[[step]]
+diagram      = "fac_general"
+id           = "inspection_surface"
+lane         = "fac_team"
+source_cell  = "7nKchUjbEyy5DpfgFj43-54"
+kind         = "action"
+label        = "Inspection with FAC team, contractor, and consultant if applicable (PM optional)"
+participants = ["FAC Team", "Contractor", "Consultant", "PM (optional)"]
+
+[[step]]
+diagram      = "fac_general"
+id           = "inspection_drainage"
+lane         = "fac_team"
+source_cell  = "7nKchUjbEyy5DpfgFj43-97"
+kind         = "action"
+label        = "Inspection with FAC team, contractor, EPCOR, and PM (optional) consultant if applicable"
+participants = ["FAC Team", "Contractor", "EPCOR", "Consultant", "PM (optional)"]
+
+[[step]]
+diagram      = "fac_general"
+id           = "inspection_landscape"
+lane         = "fac_team"
+source_cell  = "7nKchUjbEyy5DpfgFj43-98"
+kind         = "action"
+label        = "Inspection with FAC team, contractor, Parks and Urban Forestry, PM (optional) and consultant if applicable"
+participants = ["FAC Team", "Contractor", "Parks and Urban Forestry", "Consultant", "PM (optional)"]
+
+[[step]]
+diagram      = "fac_general"
+id           = "inspection_electrical"
+lane         = "fac_team"
+source_cell  = "7nKchUjbEyy5DpfgFj43-100"
+kind         = "action"
+label        = "Inspection with FAC team, contractor, Parks and Road Services, PM (optional) and consultant if applicable"
+participants = ["FAC Team", "Contractor", "Parks and Road Services", "Consultant", "PM (optional)"]
+
+[[step]]
+diagram      = "fac_general"
+id           = "inspection_structures"
+lane         = "fac_team"
+source_cell  = "7nKchUjbEyy5DpfgFj43-99"
+kind         = "action"
+label        = "Inspection with FAC team, contractor, Facilities, PM (optional) and consultant if applicable"
+participants = ["FAC Team", "Contractor", "Facilities", "Consultant", "PM (optional)"]
+
+[[step]]
+diagram     = "fac_general"
+id          = "deficiencies_noted"
+lane        = "fac_team"
+source_cell = "7nKchUjbEyy5DpfgFj43-55"
+kind        = "decision"
+label       = "Deficiencies noted?"
+
+[[step]]
+diagram     = "fac_general"
+id          = "send_deficiency_list"
+lane        = "fac_team"
+source_cell = "7nKchUjbEyy5DpfgFj43-76"
+kind        = "action"
+label       = "Send deficiency list to contractor"
+
+[[step]]
+diagram     = "fac_general"
+id          = "inspection_not_required"
+lane        = "fac_team"
+source_cell = "7nKchUjbEyy5DpfgFj43-105"
+kind        = "terminator"
+label       = "Inspection not required"
+
+# Contractor lane
+[[step]]
+diagram     = "fac_general"
+id          = "contractor_receive_ccc"
+lane        = "contractor"
+source_cell = "7nKchUjbEyy5DpfgFj43-18"
+kind        = "action"
+label       = "Receive CCC"
+
+[[step]]
+diagram     = "fac_general"
+id          = "contractor_request_inspection"
+lane        = "contractor"
+source_cell = "7nKchUjbEyy5DpfgFj43-22"
+kind        = "action"
+label       = "Request inspection within 90 days of FAC warranty period ending"
+
+# ── Edges (semantic, decoration edges dropped) ───────────────────────────────
+# `source_cell` populated where drawio has a corresponding mxCell with edge="1"
+# whose source/target attributes resolve to the right step pair. Freehand
+# connectors with missing attributes are left without source_cell.
+
+# PM internal
+[[edge]]
+diagram     = "fac_general"
+source      = "ccc_released"
+target      = "pm_send_fac_contractor"
+source_cell = "7nKchUjbEyy5DpfgFj43-6"
+
+# PM ↔ FAC handoffs
+[[edge]]
+diagram     = "fac_general"
+source      = "pm_send_fac_contractor"
+target      = "fac_receive_ccc"
+kind        = "handoff"
+source_cell = "7nKchUjbEyy5DpfgFj43-7"
+
+[[edge]]
+diagram     = "fac_general"
+source      = "fac_send_intake_to_pm"
+target      = "pm_complete_intake"
+kind        = "handoff"
+source_cell = "7nKchUjbEyy5DpfgFj43-12"
+
+# FAC internal — intake & warranty
+[[edge]]
+diagram     = "fac_general"
+source      = "fac_receive_ccc"
+target      = "fac_send_intake_to_pm"
+source_cell = "7nKchUjbEyy5DpfgFj43-9"
+
+[[edge]]
+diagram     = "fac_general"
+source      = "fac_receive_ccc"
+target      = "fac_track_warranty"
+source_cell = "7nKchUjbEyy5DpfgFj43-14"
+
+# FAC internal — inspection trigger
+[[edge]]
+diagram     = "fac_general"
+source      = "fac_receive_inspection_request"
+target      = "site_ready"
+source_cell = "7nKchUjbEyy5DpfgFj43-39"
+
+[[edge]]
+diagram           = "fac_general"
+source            = "site_ready"
+target            = "required_inspections"
+condition         = "yes"
+source_cell       = "7nKchUjbEyy5DpfgFj43-44"
+branch_label_cell = "7nKchUjbEyy5DpfgFj43-46"
+
+# FAC internal — five infrastructure-type decisions fan out from required_inspections
+[[edge]]
+diagram     = "fac_general"
+source      = "required_inspections"
+target      = "infra_surface"
+source_cell = "7nKchUjbEyy5DpfgFj43-106"
+note        = "Drawio cell -106 is drawn -51 → -45 (visually reversed); semantic flow is required_inspections → infra_surface."
+
+[[edge]]
+diagram     = "fac_general"
+source      = "infra_surface"
+target      = "infra_drainage"
+source_cell = "7nKchUjbEyy5DpfgFj43-107"
+note        = "Drawio cell -107 is drawn -50 → -51 (visually reversed); semantic flow descends the chain."
+
+[[edge]]
+diagram     = "fac_general"
+source      = "infra_drainage"
+target      = "infra_landscape"
+source_cell = "7nKchUjbEyy5DpfgFj43-108"
+note        = "Freehand connector in drawio (no source/target attrs); cell ID retained for round-trip."
+
+[[edge]]
+diagram     = "fac_general"
+source      = "infra_landscape"
+target      = "infra_electrical"
+source_cell = "7nKchUjbEyy5DpfgFj43-109"
+note        = "Freehand connector in drawio (no source/target attrs)."
+
+[[edge]]
+diagram     = "fac_general"
+source      = "infra_electrical"
+target      = "infra_structures"
+source_cell = "7nKchUjbEyy5DpfgFj43-110"
+note        = "Freehand connector in drawio (no source/target attrs)."
+
+# Each YES → its inspection action (with branch label cells)
+[[edge]]
+diagram           = "fac_general"
+source            = "infra_surface"
+target            = "inspection_surface"
+condition         = "yes"
+source_cell       = "7nKchUjbEyy5DpfgFj43-111"
+branch_label_cell = "7nKchUjbEyy5DpfgFj43-118"
+
+[[edge]]
+diagram           = "fac_general"
+source            = "infra_drainage"
+target            = "inspection_drainage"
+condition         = "yes"
+source_cell       = "7nKchUjbEyy5DpfgFj43-112"
+branch_label_cell = "7nKchUjbEyy5DpfgFj43-119"
+
+[[edge]]
+diagram           = "fac_general"
+source            = "infra_landscape"
+target            = "inspection_landscape"
+condition         = "yes"
+source_cell       = "7nKchUjbEyy5DpfgFj43-113"
+branch_label_cell = "7nKchUjbEyy5DpfgFj43-120"
+
+[[edge]]
+diagram           = "fac_general"
+source            = "infra_electrical"
+target            = "inspection_electrical"
+condition         = "yes"
+source_cell       = "7nKchUjbEyy5DpfgFj43-114"
+branch_label_cell = "7nKchUjbEyy5DpfgFj43-121"
+
+[[edge]]
+diagram           = "fac_general"
+source            = "infra_structures"
+target            = "inspection_structures"
+condition         = "yes"
+source_cell       = "7nKchUjbEyy5DpfgFj43-115"
+branch_label_cell = "7nKchUjbEyy5DpfgFj43-122"
+
+# Each NO → "Inspection not required" sink (drawio chains the NO returns via
+# the single -123 connector from -105 back to -51; the per-row branch labels
+# -129..-133 sit beside each rhombus).
+[[edge]]
+diagram           = "fac_general"
+source            = "infra_surface"
+target            = "inspection_not_required"
+condition         = "no"
+source_cell       = "7nKchUjbEyy5DpfgFj43-123"
+branch_label_cell = "7nKchUjbEyy5DpfgFj43-129"
+note              = "Drawio -123 is the single physical connector that funnels NO branches back; mapped here for the canonical first NO row."
+
+[[edge]]
+diagram           = "fac_general"
+source            = "infra_drainage"
+target            = "inspection_not_required"
+condition         = "no"
+branch_label_cell = "7nKchUjbEyy5DpfgFj43-130"
+
+[[edge]]
+diagram           = "fac_general"
+source            = "infra_landscape"
+target            = "inspection_not_required"
+condition         = "no"
+branch_label_cell = "7nKchUjbEyy5DpfgFj43-131"
+
+[[edge]]
+diagram           = "fac_general"
+source            = "infra_electrical"
+target            = "inspection_not_required"
+condition         = "no"
+branch_label_cell = "7nKchUjbEyy5DpfgFj43-132"
+
+[[edge]]
+diagram           = "fac_general"
+source            = "infra_structures"
+target            = "inspection_not_required"
+condition         = "no"
+branch_label_cell = "7nKchUjbEyy5DpfgFj43-133"
+
+# Inspection → deficiencies decision
+# (Only Surface is explicitly drawn but applies to all inspection_* steps.)
+[[edge]]
+diagram = "fac_general"
+source  = "inspection_surface"
+target  = "deficiencies_noted"
+note    = "Drawn for Surface only in drawio; logically applies to every inspection_* step."
+
+[[edge]]
+diagram   = "fac_general"
+source    = "deficiencies_noted"
+target    = "send_deficiency_list"
+condition = "yes"
+
+# Site-ready NO and Deficiencies-NO branches loop back to contractor remediation.
+[[edge]]
+diagram           = "fac_general"
+source            = "site_ready"
+target            = "contractor_request_inspection"
+condition         = "no"
+kind              = "loopback"
+branch_label_cell = "7nKchUjbEyy5DpfgFj43-103"
+
+[[edge]]
+diagram = "fac_general"
+source  = "send_deficiency_list"
+target  = "contractor_request_inspection"
+kind    = "loopback"
+note    = "After deficiencies are repaired, contractor re-requests inspection."
+
+# Contractor internal
+[[edge]]
+diagram     = "fac_general"
+source      = "contractor_receive_ccc"
+target      = "contractor_request_inspection"
+source_cell = "7nKchUjbEyy5DpfgFj43-101"
+
+# Contractor → FAC handoffs
+[[edge]]
+diagram     = "fac_general"
+source      = "contractor_request_inspection"
+target      = "fac_receive_inspection_request"
+kind        = "handoff"
+source_cell = "7nKchUjbEyy5DpfgFj43-23"
+
+[[edge]]
+diagram     = "fac_general"
+source      = "contractor_request_inspection"
+target      = "site_ready"
+kind        = "handoff"
+source_cell = "7nKchUjbEyy5DpfgFj43-102"
+note        = "Alternate direct edge in source diagram; semantically the same arrival as via fac_receive_inspection_request."
+
+# ── Manual cross-references (verified against closeout_manual_2023.pdf) ─────
+# Every step is mapped to its governing PDF section. `pdf_page` records the
+# page on which the section begins. `proposed = true` is reserved for refs
+# that are inferred/heuristic (no exact section exists in the PDF for that
+# step) — the bare absence of `proposed` means the mapping was confirmed by
+# direct read of the PDF.
+
+# ── PM lane ──────────────────────────────────────────────────────────────────
+
+[[manual_ref]]
+step          = "ccc_released"
+section       = "2.1"
+section_title = "Construction Completion Certificate (CCC)"
+pdf_page      = 8
+note          = "Section header introducing CCC. Issuance terms in §2.1.2."
+
+[[manual_ref]]
+step          = "ccc_released"
+section       = "2.1.2"
+section_title = "CCC Inspection"
+pdf_page      = 9
+note          = "Defines the CCC issuance, deficiency list, holdback, completion date, and warranty commencement date — exactly what the diagram label states."
+
+[[manual_ref]]
+step          = "pm_send_fac_contractor"
+section       = "2.1.2"
+section_title = "CCC Inspection"
+pdf_page      = 9
+proposed      = true
+note          = "PDF has no explicit step for PM distributing the issued CCC. §2.1.2 (where the City issues the CCC) is the closest authority. Previous mapping to §2.1.1 was incorrect — that section is the Contractor's pre-issuance application."
+
+[[manual_ref]]
+step          = "pm_complete_intake"
+section       = "2.3.1"
+section_title = "Final Acceptance Certificate Application"
+pdf_page      = 11
+proposed      = true
+note          = "PDF describes Contractor-side application. The diagram's PM-side intake form is administrative and not separately documented; §2.3.1 is the governing section."
+
+# ── FAC Team lane ────────────────────────────────────────────────────────────
+
+[[manual_ref]]
+step          = "fac_receive_ccc"
+section       = "2.1.2"
+section_title = "CCC Inspection"
+pdf_page      = 9
+proposed      = true
+note          = "Administrative receipt of issued CCC; PDF has no dedicated section for this clerical step."
+
+[[manual_ref]]
+step          = "fac_send_intake_to_pm"
+section       = "2.3.1"
+section_title = "Final Acceptance Certificate Application"
+pdf_page      = 11
+
+[[manual_ref]]
+step          = "fac_track_warranty"
+section       = "2.2"
+section_title = "Warranty Period (Maintenance Period)"
+pdf_page      = 10
+
+[[manual_ref]]
+step          = "fac_receive_inspection_request"
+section       = "2.3.1"
+section_title = "Final Acceptance Certificate Application"
+pdf_page      = 11
+note          = "Contractor-side request defined here ('within 90 days of the maintenance expiry date')."
+
+[[manual_ref]]
+step          = "fac_receive_inspection_request"
+section       = "2.3.2"
+section_title = "FAC Inspection"
+pdf_page      = 11
+note          = "City-side scheduling: 'will provide a date for the FAC inspection within 30 days of the approved request'."
+
+[[manual_ref]]
+step          = "site_ready"
+section       = "2.3.1"
+section_title = "Final Acceptance Certificate Application"
+pdf_page      = 11
+note          = "Pre-inspection conditions ('Conditions Preventing Inspection' — seasonal, weather, water flushing) live in §2.3.1 and gate the site_ready decision."
+
+[[manual_ref]]
+step          = "site_ready"
+section       = "2.3.2"
+section_title = "FAC Inspection"
+pdf_page      = 11
+
+[[manual_ref]]
+step          = "required_inspections"
+section       = "3.1"
+section_title = "Inspection Requirements at CCC/FAC"
+pdf_page      = 13
+
+# Infrastructure-type DECISION diamonds — each maps to its dedicated §3.x home.
+
+[[manual_ref]]
+step          = "infra_surface"
+section       = "3.3"
+section_title = "Concrete Deficiencies at CCC/FAC"
+pdf_page      = 14
+
+[[manual_ref]]
+step          = "infra_surface"
+section       = "3.4"
+section_title = "Asphalt Deficiencies at CCC/FAC"
+pdf_page      = 21
+
+[[manual_ref]]
+step          = "infra_surface"
+section       = "3.5"
+section_title = "Asphalt Repair Requirements at CCC/FAC"
+pdf_page      = 26
+
+[[manual_ref]]
+step          = "infra_drainage"
+section       = "3.7"
+section_title = "EPCOR Drainage Deficiencies at CCC/FAC"
+pdf_page      = 28
+
+[[manual_ref]]
+step          = "infra_landscape"
+section       = "3.8"
+section_title = "Landscaping"
+pdf_page      = 31
+
+[[manual_ref]]
+step          = "infra_landscape"
+section       = "3.9"
+section_title = "Forestry"
+pdf_page      = 33
+
+[[manual_ref]]
+step          = "infra_electrical"
+section       = "3.6"
+section_title = "Street Light Deficiencies at CCC/FAC"
+pdf_page      = 27
+
+[[manual_ref]]
+step          = "infra_electrical"
+section       = "3.12"
+section_title = "Other Utilities — Power"
+pdf_page      = 33
+
+[[manual_ref]]
+step          = "infra_structures"
+section       = "3.10"
+section_title = "Bridges"
+pdf_page      = 33
+
+[[manual_ref]]
+step          = "infra_structures"
+section       = "3.11"
+section_title = "EPCOR Water"
+pdf_page      = 33
+
+# Infrastructure-type INSPECTION actions — same mapping as the diamonds; the
+# action is the inspection performed against those deficiency standards.
+
+[[manual_ref]]
+step          = "inspection_surface"
+section       = "3.3"
+section_title = "Concrete Deficiencies at CCC/FAC"
+pdf_page      = 14
+
+[[manual_ref]]
+step          = "inspection_surface"
+section       = "3.4"
+section_title = "Asphalt Deficiencies at CCC/FAC"
+pdf_page      = 21
+
+[[manual_ref]]
+step          = "inspection_surface"
+section       = "3.5"
+section_title = "Asphalt Repair Requirements at CCC/FAC"
+pdf_page      = 26
+
+[[manual_ref]]
+step          = "inspection_drainage"
+section       = "3.7"
+section_title = "EPCOR Drainage Deficiencies at CCC/FAC"
+pdf_page      = 28
+note          = "Corrected from previous §2.3.2/EPCOR-coordination heuristic. The PDF has a dedicated drainage section at §3.7 (with examples of unacceptable practices in §3.7.1)."
+
+[[manual_ref]]
+step          = "inspection_landscape"
+section       = "3.8"
+section_title = "Landscaping"
+pdf_page      = 31
+note          = "Corrected from previous §3.2 'General Repair Requirements' mapping. PDF has dedicated §3.8 for landscaping with §3.8.1 Formal Landscaping FAC Inspection."
+
+[[manual_ref]]
+step          = "inspection_landscape"
+section       = "3.9"
+section_title = "Forestry"
+pdf_page      = 33
+note          = "Parks and Urban Forestry inspections are governed by §3.9; the diagram lumps landscape + forestry under one inspection action."
+
+[[manual_ref]]
+step          = "inspection_electrical"
+section       = "3.6"
+section_title = "Street Light Deficiencies at CCC/FAC"
+pdf_page      = 27
+note          = "Corrected from previous §3.2 mapping. PDF has dedicated §3.6 for street lights with subsections §3.6.1 Pole Base, §3.6.2 Luminaire Poles, §3.6.3 Luminaries, §3.6.4 Other."
+
+[[manual_ref]]
+step          = "inspection_electrical"
+section       = "3.12"
+section_title = "Other Utilities — Power"
+pdf_page      = 33
+note          = "Power utilities (non-streetlight electrical) live at §3.12."
+
+[[manual_ref]]
+step          = "inspection_structures"
+section       = "3.10"
+section_title = "Bridges"
+pdf_page      = 33
+note          = "Corrected from previous §3.2 mapping. PDF dedicates §3.10 to bridges and §3.11 to EPCOR water structures."
+
+[[manual_ref]]
+step          = "inspection_structures"
+section       = "3.11"
+section_title = "EPCOR Water"
+pdf_page      = 33
+
+# Deficiency loop
+
+[[manual_ref]]
+step          = "deficiencies_noted"
+section       = "2.3.2"
+section_title = "FAC Inspection"
+pdf_page      = 11
+note          = "PDF: 'If the City's FAC inspection identifies deficiencies … the deficiencies must be marked (painted) by the Contractor at all locations.'"
+
+[[manual_ref]]
+step          = "deficiencies_noted"
+section       = "2.1.3"
+section_title = "Deficiency List Repairs"
+pdf_page      = 10
+note          = "Applies when deficiencies are found at CCC inspection upstream of FAC; included for completeness."
+
+[[manual_ref]]
+step          = "deficiencies_noted"
+section       = "2.2.1"
+section_title = "Deficiencies Identified During the Maintenance Period"
+pdf_page      = 10
+
+[[manual_ref]]
+step          = "send_deficiency_list"
+section       = "2.3.2"
+section_title = "FAC Inspection"
+pdf_page      = 11
+note          = "PDF: 'An inspection report identifying all deficiencies will be provided to all parties within 14 days.'"
+
+[[manual_ref]]
+step          = "send_deficiency_list"
+section       = "2.1.3"
+section_title = "Deficiency List Repairs"
+pdf_page      = 10
+note          = "Repair-side counterpart to the deficiency list distribution."
+
+# inspection_not_required terminator: governed by §3.1's 'inspection requirements'
+# logic (i.e., absence of the infrastructure type means no inspection is needed).
+[[manual_ref]]
+step          = "inspection_not_required"
+section       = "3.1"
+section_title = "Inspection Requirements at CCC/FAC"
+pdf_page      = 13
+proposed      = true
+note          = "Implicit: §3.1 enumerates which infrastructure types require inspection; absence of all five routes here."
+
+# ── Contractor lane ──────────────────────────────────────────────────────────
+
+[[manual_ref]]
+step          = "contractor_receive_ccc"
+section       = "2.1.2"
+section_title = "CCC Inspection"
+pdf_page      = 9
+proposed      = true
+note          = "Administrative receipt of issued CCC; §2.1.2 is the section that produces the CCC the contractor receives."
+
+[[manual_ref]]
+step          = "contractor_request_inspection"
+section       = "2.3.1"
+section_title = "Final Acceptance Certificate Application"
+pdf_page      = 11
+note          = "PDF: 'within 90 days of the maintenance expiry date'. Diagram label quotes this wording."
+
+[[manual_ref]]
+step          = "contractor_request_inspection"
+section       = "2.3.2"
+section_title = "FAC Inspection"
+pdf_page      = 11
+note          = "PDF §2.3.2 states 'a minimum of 120 days prior to warranty expiration' — a known timing discrepancy with §2.3.1. See the [!verify] callout in manual.md §2.3.2."
+
+# ── Process-wide references (not tied to a single step) ──────────────────────
+
+[[manual_ref]]
+step          = "*"
+section       = "1.1"
+section_title = "Terms and Conditions"
+pdf_page      = 5
+scope         = "process"
+
+[[manual_ref]]
+step          = "*"
+section       = "1.2"
+section_title = "Roles and Responsibilities"
+pdf_page      = 6
+scope         = "process"
+
+[[manual_ref]]
+step          = "*"
+section       = "1.3"
+section_title = "Safety"
+pdf_page      = 7
+scope         = "process"
+note          = "Contractor safety obligations during close-out inspections. Applies process-wide; not previously mapped."
+
+[[manual_ref]]
+step          = "*"
+section       = "2.1.4"
+section_title = "CCC Appeal Process"
+pdf_page      = 10
+scope         = "process"
+note          = "Appeal path is not drawn in the diagram but applies to any CCC decision."
+
+[[manual_ref]]
+step          = "*"
+section       = "2.3.2.1"
+section_title = "Third Party Damage"
+pdf_page      = 12
+scope         = "process"
+note          = "Applies during inspection when a deficiency is claimed as third-party damage; ARHCA rates govern common cases."
+
+[[manual_ref]]
+step          = "*"
+section       = "2.3.3"
+section_title = "Appeal Process"
+pdf_page      = 12
+scope         = "process"
+note          = "Applies after FAC denial; not drawn in the diagram."
+
+[[manual_ref]]
+step          = "*"
+section       = "3.2"
+section_title = "General Repair Requirements at CCC/FAC"
+pdf_page      = 13
+scope         = "process"
+note          = "Process-wide repair quality baseline — applies whenever §3.3-§3.12 specifics are silent."

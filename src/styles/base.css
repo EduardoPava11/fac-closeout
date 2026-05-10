@@ -1,0 +1,15 @@
+/* ============================================================
+   Base / reset.
+   Universal box-sizing, smooth scrolling, default typography.
+   Specificity here is low (* and html/body); any component
+   can override.
+   ============================================================ */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html, body { margin: 0; padding: 0; }
+body {
+  font: 16px/1.65 "Charter", "Iowan Old Style", "Source Serif Pro", Georgia, serif;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
