@@ -84,12 +84,12 @@ impl BuildConfig {
             .map(PathBuf::from)
             .unwrap_or_else(|| project_root.join("dist"));
         let strict = strict.map(|v| v != "0").unwrap_or(true);
-        // Only "v2" enables the redesigned chrome; everything else (None,
-        // "v1", empty, garbage) falls back to v1 — the legacy theme is the
-        // safe default during the rollout.
+        // v2 is the default theme as of Section D wrap-up. v1 stays
+        // available as a safety net — set `COE_THEME=v1` to roll back
+        // to the legacy chrome.
         let theme = match theme.as_deref() {
-            Some("v2") => "v2".to_string(),
-            _ => "v1".to_string(),
+            Some("v1") => "v1".to_string(),
+            _ => "v2".to_string(),
         };
 
         Self {
@@ -169,23 +169,24 @@ mod tests {
     }
 
     #[test]
-    fn theme_defaults_to_v1_and_only_v2_opts_in() {
+    fn theme_defaults_to_v2_and_only_v1_opts_out() {
+        // v2 is the default ship theme; v1 stays available as a rollback.
         assert_eq!(
             BuildConfig::from_overrides(None, None, None, None).theme,
+            "v2"
+        );
+        assert_eq!(
+            BuildConfig::from_overrides(None, None, None, Some("v1".into())).theme,
             "v1"
         );
         assert_eq!(
             BuildConfig::from_overrides(None, None, None, Some("v2".into())).theme,
             "v2"
         );
-        // Defensive: typos / unknown values fall back to v1.
-        assert_eq!(
-            BuildConfig::from_overrides(None, None, None, Some("V2".into())).theme,
-            "v1"
-        );
+        // Unknown values fall back to v2 (the default).
         assert_eq!(
             BuildConfig::from_overrides(None, None, None, Some("garbage".into())).theme,
-            "v1"
+            "v2"
         );
     }
 }
