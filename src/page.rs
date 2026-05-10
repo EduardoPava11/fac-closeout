@@ -27,17 +27,24 @@ struct InfraChip {
     cite: &'static str,
 }
 
+// D5 made these meaningful — chips with a corresponding photo set deeplink
+// into the gallery with the matching `?material=` filter pre-applied.
+// Landscape/Structures keep manual-anchor destinations because there are
+// no photo entries for those materials today.
 const INFRA_CHIPS: &[InfraChip] = &[
     InfraChip {
         label: "Surface",
         icon: "▣",
-        href: "manual.html#sec-3-3",
+        // Surface = asphalt + concrete combined. The gallery's per-material
+        // filter is single-select, so we land on asphalt as the most
+        // common surface defect family. User can switch to concrete in-page.
+        href: "deficiencies.html?material=asphalt",
         cite: "§3.3 + §3.4 + §3.5",
     },
     InfraChip {
         label: "Drainage",
         icon: "💧",
-        href: "manual.html#sec-3-7",
+        href: "deficiencies.html?material=drainage",
         cite: "§3.7",
     },
     InfraChip {
@@ -49,7 +56,7 @@ const INFRA_CHIPS: &[InfraChip] = &[
     InfraChip {
         label: "Electrical",
         icon: "💡",
-        href: "manual.html#sec-3-6",
+        href: "deficiencies.html?material=streetlight",
         cite: "§3.6",
     },
     InfraChip {

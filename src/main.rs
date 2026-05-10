@@ -2,6 +2,7 @@ mod assets;
 mod chrome;
 mod config;
 mod deficiencies;
+mod deficiency_page;
 mod diagram_layout;
 mod diagram_render;
 mod landing_sections;
@@ -128,6 +129,14 @@ fn main() -> Result<()> {
     let role_count = role_page::render_all(dist, FAC_GENERAL_DIAGRAM_ID, &model, &manual)
         .with_context(|| "rendering per-role pages")?;
 
+    // ── 3b) /deficiencies.html — D5 filterable photo library (v2 only).
+    let def_count = if cfg.theme == "v2" {
+        deficiency_page::render(&cfg.dist_dir, &deficiencies, &manual_index)
+            .with_context(|| "rendering deficiencies.html")?
+    } else {
+        0
+    };
+
     // ── 4) /manual.html single-page full manual fallback ────────────────
     let manual_page = page::render_manual_fallback(&manual);
     let mut manual_out = String::with_capacity(manual_page.0.len() + 3);
@@ -143,6 +152,9 @@ fn main() -> Result<()> {
     println!("Wrote dist/{{vocabulary,roles,process,standards,procedures}}.html ({section_count} entry-point pages)");
     println!("Wrote dist/step/*.html ({step_count} step pages)");
     println!("Wrote dist/role/*.html ({role_count} role pages)");
+    if def_count > 0 {
+        println!("Wrote dist/deficiencies.html ({def_count} cards — v2 theme only)");
+    }
     println!("  toc roots:   {}", manual.toc.len());
     println!("  manual_idx:  {} entries", manual_index.len());
     println!("  deficiencies:{} entries", deficiencies.len());
