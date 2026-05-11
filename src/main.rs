@@ -66,8 +66,6 @@ fn main() -> Result<()> {
     let model = model::Model::load_many(&model_paths)
         .with_context(|| format!("loading {:?}", cfg.model_files))?;
 
-    let step_meta = model.build_step_meta();
-
     let manual = manual::render(path_str(&cfg.manual_md))
         .with_context(|| format!("rendering {}", cfg.manual_md.display()))?;
 
@@ -183,7 +181,6 @@ fn main() -> Result<()> {
     println!("  toc roots:   {}", manual.toc.len());
     println!("  manual_idx:  {} entries", manual_index.len());
     println!("  deficiencies:{} entries", deficiencies.len());
-    println!("  step_meta:   {} entries", step_meta.len());
     println!("  images:      {} mirrored to dist/images/", image_count);
     println!(
         "  quick_ref:   {} timings · {} thresholds · {} permits",
