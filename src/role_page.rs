@@ -24,7 +24,7 @@ use std::collections::BTreeMap;
 use std::fs;
 
 use crate::manual::Manual;
-use crate::model::Model;
+use crate::model::{section_anchor, Model};
 
 const CSS: &str = crate::assets::STYLESHEET;
 
@@ -234,13 +234,29 @@ pub fn render_all(
         .map(|s| (s.id.as_str(), s.label.as_str()))
         .collect();
 
+    // Each step's primary destination — the same manual-anchor lookup the
+    // SVG diagram already uses (see diagram_render::render). Steps with no
+    // manual_ref fall back to the top of the manual page.
+    let step_sections = model.step_to_sections();
+    let href_for = |sid: &str| -> String {
+        step_sections
+            .get(sid)
+            .and_then(|sections| sections.first())
+            .map(|sec| format!("../manual.html#{}", section_anchor(sec)))
+            .unwrap_or_else(|| "../manual.html".to_string())
+    };
+
     let mut count = 0usize;
     for role in ROLES {
-        let steps_in_lane: Vec<(&str, &str)> = model
+        let steps_in_lane: Vec<(&str, &str, String)> = model
             .step
             .iter()
             .filter(|s| s.diagram == diagram_id && s.lane == role.id)
-            .filter_map(|s| Some((s.id.as_str(), *label_by_id.get(s.id.as_str())?)))
+            .filter_map(|s| {
+                let id = s.id.as_str();
+                let label = *label_by_id.get(id)?;
+                Some((id, label, href_for(id)))
+            })
             .collect();
 
         let html_doc = render_one(role, &steps_in_lane, manual, theme);
@@ -256,7 +272,7 @@ pub fn render_all(
 
 fn render_one(
     role: &RoleEntry,
-    steps_in_lane: &[(&str, &str)],
+    steps_in_lane: &[(&str, &str, String)],
     _manual: &Manual,
     theme: &str,
 ) -> Markup {
@@ -335,9 +351,9 @@ fn render_one(
                                 p.no-steps { "No steps modeled for this role yet." }
                             } @else {
                                 ul.role-step-list {
-                                    @for (sid, label) in steps_in_lane {
+                                    @for (_sid, label, href) in steps_in_lane {
                                         li.role-step-item.(role_class.clone()) {
-                                            a.role-step-link href=(format!("../step/{}.html", sid)) {
+                                            a.role-step-link href=(href) {
                                                 span.role-step-label { (label) }
                                                 span.role-step-arrow { "→" }
                                             }

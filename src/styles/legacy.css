@@ -1171,11 +1171,10 @@ body.filter-fac_team   .fac-lane:not([data-role="fac_team"])   { opacity: 0.32; 
 
 
 /* ──────────────────────────────────────────────────────────────────────────
-   LANDING (diagram-as-site)
+   LANDING + PROCESS PAGE STYLES
 
-   The full-bleed FAC General Process SVG IS the homepage. Each step <g> is
-   wrapped in <a class="fac-cell-link" href="step/{id}.html">. Clicking
-   navigates to the per-step deep page.
+   The portal landing is a card grid; the process page hosts the
+   clickable FAC General Process SVG (each cell wraps a manual deeplink).
    ────────────────────────────────────────────────────────────────────────── */
 
 body.landing {

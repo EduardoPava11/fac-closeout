@@ -37,11 +37,10 @@
   --coe-bg-grid:     #E2E8F0;
 }
 
-/* ---- edmonton.ca-inspired palette (NEW — for Section D redesign).
-   Calibrated from a Phase-2 audit of edmonton.ca. A human should
-   spot-check these hex values against DevTools on the live site
-   before Section D consumes them in anger. See the plan file at
-   /Users/daniel/.claude/plans/whimsical-launching-valley.md §A. */
+/* ---- edmonton.ca-inspired palette.
+   Calibrated from an audit of edmonton.ca. A human should spot-check
+   these hex values against DevTools on the live site before any
+   brand-critical consumer adopts them. */
 :root {
   /* Color */
   --color-navy:        #00467F;  /* primary, h1/h2, header band */
