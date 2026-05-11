@@ -1,7 +1,7 @@
 /* ============================================================
-   Section D-1 chrome — edmonton.ca-inspired header + footer.
-   Active only when `COE_THEME=v2`; legacy v1 chrome ignores
-   these selectors entirely (they don't appear in the v1 DOM).
+   Chrome — edmonton.ca-inspired header + footer used on every
+   page. Selectors here pair with `crate::chrome::header_v2` /
+   `footer_v2` (the only chrome the site renders).
    ============================================================ */
 
 /* Skip link — WCAG 2.1 AA. Hidden until focused. */

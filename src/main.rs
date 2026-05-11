@@ -91,7 +91,7 @@ fn main() -> Result<()> {
     // ── 1) Landing page — card portal of five entry points ─────────────
     //     The BOM (\u{FEFF}) prefix forces every page to be detected as
     //     UTF-8 by strict parsers and legacy viewers; harmless to browsers.
-    let landing = page::render_landing(&cfg.theme);
+    let landing = page::render_landing();
     let mut landing_out = String::with_capacity(landing.0.len() + 3);
     landing_out.push('\u{FEFF}');
     landing_out.push_str(&landing.0);
@@ -118,7 +118,7 @@ fn main() -> Result<()> {
             page_title: "Process — FAC Close-Out",
             heading: "The process",
             lead: "Construction Completion Certificate → Warranty Period → Final Acceptance Certificate. Every clock that runs during it, plus a clickable swimlane diagram with deep links into each step.",
-            body: landing_sections::render_process(&diagram, &quick_ref.timings_html, &cfg.theme),
+            body: landing_sections::render_process(&diagram, &quick_ref.timings_html),
         },
         section_page::SectionPage {
             slug: "standards",
@@ -135,7 +135,7 @@ fn main() -> Result<()> {
             body: landing_sections::render_procedures(&quick_ref.permits_html),
         },
     ];
-    let section_count = section_page::write_all(dist, &section_pages, &cfg.theme)
+    let section_count = section_page::write_all(dist, &section_pages)
         .with_context(|| "rendering per-section entry-point pages")?;
 
     // (Per-step pages were intentionally deleted: the SVG diagram now
@@ -144,17 +144,12 @@ fn main() -> Result<()> {
     // exist. See diagram_render::render — step_to_href map.)
 
     // ── 3) Per-role overview pages (3 swimlanes) ───────────────────────
-    let role_count =
-        role_page::render_all(dist, FAC_GENERAL_DIAGRAM_ID, &model, &manual, &cfg.theme)
-            .with_context(|| "rendering per-role pages")?;
+    let role_count = role_page::render_all(dist, FAC_GENERAL_DIAGRAM_ID, &model, &manual)
+        .with_context(|| "rendering per-role pages")?;
 
-    // ── 4) Filterable photo library (v2 theme only) ────────────────────
-    let def_count = if cfg.theme == "v2" {
-        deficiency_page::render(&cfg.dist_dir, &deficiencies, &manual_index)
-            .with_context(|| "rendering deficiencies.html")?
-    } else {
-        0
-    };
+    // ── 4) Filterable photo library ────────────────────────────────────
+    let def_count = deficiency_page::render(&cfg.dist_dir, &deficiencies, &manual_index)
+        .with_context(|| "rendering deficiencies.html")?;
 
     // ── 5) Full manual on a single page, with a sticky sidebar TOC ─────
     let manual_page = page::render_manual_fallback(&manual, &manual_index);
@@ -164,7 +159,7 @@ fn main() -> Result<()> {
     fs::write(format!("{dist}/manual.html"), &manual_out)?;
 
     // ── 6) Flat hierarchical index of every PDF section (with filter) ──
-    let index_count = manual_index_page::render(&cfg.dist_dir, &manual_index, &cfg.theme)
+    let index_count = manual_index_page::render(&cfg.dist_dir, &manual_index)
         .with_context(|| "rendering manual-index.html")?;
 
     println!(

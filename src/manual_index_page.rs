@@ -13,8 +13,8 @@ use crate::assets::STYLESHEET;
 use crate::chrome;
 use crate::manual_index::{ManualIndex, ManualIndexEntry};
 
-pub fn render(dist_dir: &Path, index: &ManualIndex, theme: &str) -> Result<usize> {
-    let body = render_doc(index, theme).into_string();
+pub fn render(dist_dir: &Path, index: &ManualIndex) -> Result<usize> {
+    let body = render_doc(index).into_string();
     let mut out = String::with_capacity(body.len() + 3);
     out.push('\u{FEFF}');
     out.push_str(&body);
@@ -23,7 +23,7 @@ pub fn render(dist_dir: &Path, index: &ManualIndex, theme: &str) -> Result<usize
     Ok(index.len())
 }
 
-fn render_doc(index: &ManualIndex, theme: &str) -> Markup {
+fn render_doc(index: &ManualIndex) -> Markup {
     let roots: Vec<&ManualIndexEntry> = index
         .entries()
         .iter()
@@ -40,7 +40,7 @@ fn render_doc(index: &ManualIndex, theme: &str) -> Markup {
                 style { (PreEscaped(STYLESHEET)) }
             }
             body.theme-v2.manual-index-page {
-                @if theme == "v2" { (chrome::header_v2("manual-index", "")) }
+                (chrome::header_v2("manual-index", ""))
                 main id="main" class="mi-main" {
                     div.mi-intro {
                         p.mi-eyebrow { "Section index" }
@@ -64,7 +64,7 @@ fn render_doc(index: &ManualIndex, theme: &str) -> Markup {
                         }
                     }
                 }
-                @if theme == "v2" { (chrome::footer_v2("")) }
+                (chrome::footer_v2(""))
                 script { (PreEscaped(FILTER_SCRIPT)) }
             }
         }

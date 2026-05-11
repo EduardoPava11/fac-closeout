@@ -221,7 +221,6 @@ pub fn render_all(
     diagram_id: &str,
     model: &Model,
     manual: &Manual,
-    theme: &str,
 ) -> anyhow::Result<usize> {
     let dir = format!("{out_dir}/role");
     fs::create_dir_all(&dir)?;
@@ -259,7 +258,7 @@ pub fn render_all(
             })
             .collect();
 
-        let html_doc = render_one(role, &steps_in_lane, manual, theme);
+        let html_doc = render_one(role, &steps_in_lane, manual);
         let path = format!("{dir}/{}.html", role.id);
         let mut output = String::with_capacity(html_doc.0.len() + 3);
         output.push('\u{FEFF}');
@@ -274,7 +273,6 @@ fn render_one(
     role: &RoleEntry,
     steps_in_lane: &[(&str, &str, String)],
     _manual: &Manual,
-    theme: &str,
 ) -> Markup {
     let title = format!("{} — Role overview", role.title);
     let role_class = format!("role-{}", role.id);
@@ -290,26 +288,8 @@ fn render_one(
                 title { (title) }
                 style { (PreEscaped(CSS)) }
             }
-            body.role-page.(role_class.clone()).(if theme == "v2" { "theme-v2" } else { "" }) {
-                @if theme == "v2" {
-                    (crate::chrome::header_v2("roles", "../"))
-                } @else {
-                    header.step-topbar {
-                        div.topbar-inner {
-                            a.btn-link.back-to-diagram href="../process.html" { "← Back to diagram" }
-                            div.brand.brand-compact {
-                                span.brand-mark { "FAC" }
-                                div.brand-text {
-                                    div.brand-title { "Transportation Contract Close-Out" }
-                                }
-                            }
-                            div.topbar-actions {
-                                a.btn-link href="../manual.html" { "Full manual" }
-                                a.btn-link href="../closeout_manual_2023.pdf" target="_blank" rel="noopener" { "PDF ↗" }
-                            }
-                        }
-                    }
-                }
+            body.role-page.theme-v2.(role_class.clone()) {
+                (crate::chrome::header_v2("roles", "../"))
 
                 main id="main" class="role-main" {
                     article.role-doc {
@@ -393,23 +373,7 @@ fn render_one(
                     }
                 }
 
-                @if theme == "v2" {
-                    (crate::chrome::footer_v2("../"))
-                } @else {
-                    footer.site-footer {
-                        div.footer-inner {
-                            div.footer-row {
-                                "Source: "
-                                a href="../closeout_manual_2023.pdf" target="_blank" rel="noopener" { "2023 Transportation Contract Close-Out Manual (PDF)" }
-                                " " (PreEscaped("&middot;")) " "
-                                a href="../manual.html" { "Full manual (single page)" }
-                            }
-                            div.footer-row.muted {
-                                "General explanatory resource. The Manual and the executed Contract Documents govern."
-                            }
-                        }
-                    }
-                }
+                (crate::chrome::footer_v2("../"))
             }
         }
     }

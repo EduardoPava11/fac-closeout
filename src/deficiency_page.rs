@@ -1,11 +1,9 @@
-//! D5: filterable deficiency photo library at `dist/deficiencies.html`.
+//! Filterable deficiency photo library at `dist/deficiencies.html`.
 //!
 //! Renders one card per entry in `content/deficiencies.toml`. Filtering
 //! is done by toggling `body.filter-material-X` / `body.filter-severity-Y`
 //! classes from an inline `<script>`; the CSS in `chrome-v2.css` hides
-//! non-matching cards. No WASM dependency.
-//!
-//! Only emitted when `COE_THEME=v2`. v1 builds skip this page entirely.
+//! non-matching cards.
 
 use anyhow::{Context, Result};
 use maud::{html, PreEscaped, DOCTYPE};

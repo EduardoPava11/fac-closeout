@@ -324,7 +324,7 @@ const PROCESS_SPINE: &[SpineMilestone] = &[
     },
 ];
 
-pub fn render_process(fac_diagram: &RenderedDiagram, timings_html: &str, theme: &str) -> Markup {
+pub fn render_process(fac_diagram: &RenderedDiagram, timings_html: &str) -> Markup {
     html! {
         section.lp-section id="process" {
             div.lp-section-head {
@@ -337,23 +337,20 @@ pub fn render_process(fac_diagram: &RenderedDiagram, timings_html: &str, theme: 
                 "every clock that runs during it, plus a visual aid and an entry point into each step."
             }
 
-            // D4 spine — 5-milestone numbered list. Only in v2; v1 keeps
-            // the diagram as the page hero with timings above it.
-            @if theme == "v2" {
-                ol.process-spine aria-label="FAC close-out happy path" {
-                    @for (i, m) in PROCESS_SPINE.iter().enumerate() {
-                        li.process-spine-step {
-                            div.process-spine-number aria-hidden="true" {
-                                (i + 1)
+            // 5-milestone happy-path spine — the primary "what happens" reading.
+            ol.process-spine aria-label="FAC close-out happy path" {
+                @for (i, m) in PROCESS_SPINE.iter().enumerate() {
+                    li.process-spine-step {
+                        div.process-spine-number aria-hidden="true" {
+                            (i + 1)
+                        }
+                        div.process-spine-body {
+                            h3.process-spine-label {
+                                (m.label)
+                                " "
+                                a.process-spine-cite href=(m.cite_href) { (m.cite_text) }
                             }
-                            div.process-spine-body {
-                                h3.process-spine-label {
-                                    (m.label)
-                                    " "
-                                    a.process-spine-cite href=(m.cite_href) { (m.cite_text) }
-                                }
-                                p.process-spine-text { (m.body) }
-                            }
+                            p.process-spine-text { (m.body) }
                         }
                     }
                 }

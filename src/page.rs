@@ -82,56 +82,7 @@ const PORTAL_CARDS: &[PortalCard] = &[
     },
 ];
 
-pub fn render_landing(theme: &str) -> Markup {
-    let portal_body = html! {
-        main id="main" class="landing-portal" {
-            div.portal-intro {
-                p.portal-eyebrow { "Pick where to start" }
-                h1.portal-heading { "FAC Process Close-Out" }
-                p.portal-lead {
-                    "An educational resource derived from the "
-                    strong { "City of Edmonton 2023 Transportation Contract Close-Out Manual" }
-                    ". Five entry points — pick the question you arrived with."
-                }
-            }
-            div.portal-grid {
-                @for c in PORTAL_CARDS {
-                    a.portal-card.(c.role_class) href=(c.href) {
-                        div.portal-card-eyebrow { (c.eyebrow) }
-                        div.portal-card-title { (c.title) }
-                        div.portal-card-question { (c.question) }
-                        div.portal-card-counts { (c.counts) }
-                        div.portal-card-foot {
-                            span.portal-card-cite { (c.cite) }
-                            span.portal-card-arrow { "→" }
-                        }
-                    }
-                }
-            }
-        }
-    };
-
-    if theme == "v2" {
-        return html! {
-            (DOCTYPE)
-            html lang="en" {
-                head {
-                    meta charset="utf-8";
-                    meta name="viewport" content="width=device-width, initial-scale=1";
-                    meta name="color-scheme" content="light";
-                    title { (TITLE) }
-                    style { (PreEscaped(CSS)) }
-                }
-                body.landing.theme-v2 {
-                    (crate::chrome::header_v2("landing", ""))
-                    (portal_body)
-                    (crate::chrome::footer_v2(""))
-                }
-            }
-        };
-    }
-
-    // v1 (legacy): inline topbar + footer, identical to pre-D1 output.
+pub fn render_landing() -> Markup {
     html! {
         (DOCTYPE)
         html lang="en" {
@@ -142,38 +93,34 @@ pub fn render_landing(theme: &str) -> Markup {
                 title { (TITLE) }
                 style { (PreEscaped(CSS)) }
             }
-            body.landing {
-                header.topbar {
-                    div.topbar-inner {
-                        div.brand {
-                            span.brand-mark { "FAC" }
-                            div.brand-text {
-                                div.brand-title { "Transportation Contract Close-Out" }
-                                div.brand-sub { "City of Edmonton " (PreEscaped("&middot;")) " 2023 Manual" }
+            body.landing.theme-v2 {
+                (crate::chrome::header_v2("landing", ""))
+                main id="main" class="landing-portal" {
+                    div.portal-intro {
+                        p.portal-eyebrow { "Pick where to start" }
+                        h1.portal-heading { "FAC Process Close-Out" }
+                        p.portal-lead {
+                            "An educational resource derived from the "
+                            strong { "City of Edmonton 2023 Transportation Contract Close-Out Manual" }
+                            ". Five entry points — pick the question you arrived with."
+                        }
+                    }
+                    div.portal-grid {
+                        @for c in PORTAL_CARDS {
+                            a.portal-card.(c.role_class) href=(c.href) {
+                                div.portal-card-eyebrow { (c.eyebrow) }
+                                div.portal-card-title { (c.title) }
+                                div.portal-card-question { (c.question) }
+                                div.portal-card-counts { (c.counts) }
+                                div.portal-card-foot {
+                                    span.portal-card-cite { (c.cite) }
+                                    span.portal-card-arrow { "→" }
+                                }
                             }
                         }
-                        div.topbar-actions {
-                            a.btn-link href="manual.html" { "Full manual" }
-                            a.btn-link href="closeout_manual_2023.pdf" target="_blank" rel="noopener" { "PDF ↗" }
-                        }
                     }
                 }
-
-                (portal_body)
-
-                footer.site-footer {
-                    div.footer-inner {
-                        div.footer-row {
-                            "Source: "
-                            a href="closeout_manual_2023.pdf" target="_blank" rel="noopener" { "2023 Transportation Contract Close-Out Manual (PDF)" }
-                            " " (PreEscaped("&middot;")) " "
-                            a href="manual.html" { "Full manual (single page)" }
-                        }
-                        div.footer-row.muted {
-                            "General explanatory resource. The Manual and the executed Contract Documents govern."
-                        }
-                    }
-                }
+                (crate::chrome::footer_v2(""))
             }
         }
     }

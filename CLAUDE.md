@@ -136,7 +136,3 @@ These reference values gate the build — never let them regress.
 - Layout coordinates produced by `auto_layout` (Phase 5) may shift by
   sub-pixel amounts under different parsers. Tests assert **topology and
   bounds**, never exact float equality.
-- The redesign (Section D of the cleanup plan) ships behind
-  `COE_THEME=v2`. The legacy theme remains the default until all six
-  redesign surfaces are complete on `v2`, then v1 markup is deleted in
-  one follow-up.
