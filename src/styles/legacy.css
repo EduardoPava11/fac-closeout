@@ -71,120 +71,6 @@
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
 }
 
-/* ------------------------- TOC drawer (overlay) ------------------------- */
-.toc-toggle {
-  font-weight: 600;
-  letter-spacing: 0.3px;
-}
-.toc-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.4);
-  z-index: 40;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 180ms ease;
-}
-body.toc-open .toc-backdrop {
-  opacity: 1;
-  pointer-events: auto;
-}
-.toc-drawer {
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 320px;
-  max-width: 92vw;
-  background: var(--surface);
-  border-right: 1px solid var(--border);
-  box-shadow: 4px 0 16px rgba(15, 23, 42, 0.08);
-  padding: 16px 18px 24px;
-  overflow-y: auto;
-  z-index: 50;
-  transform: translateX(-110%);
-  transition: transform 200ms ease;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  font-size: 13px;
-}
-body.toc-open .toc-drawer { transform: translateX(0); }
-.toc-drawer-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: -2px 0 14px;
-}
-.toc-drawer-title {
-  font-size: 12px;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-.toc-close {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--ink-muted);
-  width: 28px;
-  height: 28px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 18px;
-  line-height: 1;
-}
-.toc-close:hover { background: var(--surface-soft); }
-
-/* ----------------------------- TOC -------------------------------- */
-.island-search { margin-bottom: 14px; }
-.search-label { display: block; font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 4px; }
-.search-input {
-  width: 100%;
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  font: inherit;
-  background: var(--surface-soft);
-}
-.search-input:focus { outline: 2px solid var(--accent); outline-offset: -1px; background: var(--surface); }
-
-.toc-list { list-style: none; margin: 0; padding: 0; }
-.toc-item { line-height: 1.45; }
-.toc-link {
-  display: block;
-  padding: 3px 6px;
-  border-radius: 3px;
-  color: var(--ink);
-  text-decoration: none;
-  border-left: 2px solid transparent;
-}
-.toc-link:hover { background: var(--accent-soft); }
-.toc-link.is-active { color: var(--accent); border-left-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
-.toc-level-1 > .toc-link { font-weight: 600; color: var(--heading); margin-top: 8px; font-size: 13px; }
-.toc-level-2 > .toc-link { padding-left: 12px; font-weight: 500; }
-.toc-level-3 > .toc-link { padding-left: 22px; font-size: 12.5px; color: var(--ink-muted); }
-.toc-level-4 > .toc-link { padding-left: 32px; font-size: 12px; color: var(--ink-muted); }
-.toc-item.is-hidden { display: none; }
-
-/* ----------------------------- Role filter ------------------------ */
-.island-role { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
-.role-label { font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 6px; }
-.role-pills { display: flex; flex-wrap: wrap; gap: 4px; }
-.role-pill {
-  background: var(--surface-soft);
-  border: 1px solid var(--border);
-  color: var(--ink);
-  padding: 4px 10px;
-  border-radius: 999px;
-  font: 12px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  cursor: pointer;
-}
-.role-pill:hover { background: var(--accent-soft); border-color: var(--accent); }
-.role-pill.is-active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
-
-.source-meta { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--ink-muted); }
-.source-row { margin-bottom: 4px; }
-.source-meta a { color: var(--accent); }
-
 /* ----------------------------- Manual ----------------------------- */
 .manual-pane {
   background: var(--surface);
@@ -570,53 +456,11 @@ g.lane .lane-title { user-select: none; }
 }
 @media (max-width: 600px) {
   .manual-pane { padding: 20px 24px; }
-  .toc-drawer { width: 88vw; }
 }
 @media print {
-  .topbar, .toc-drawer, .toc-backdrop, .diagram-pane, .site-footer, .topbar-actions { display: none; }
+  .topbar, .diagram-pane, .site-footer, .topbar-actions { display: none; }
   .layout { display: block; padding: 0; }
   .manual-pane { border: none; padding: 0; }
-  .cited-by-row { display: none; }
-}
-
-/* -------------------------- Cited-by chips (manual side) ----------------- */
-.cited-by-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 4px 0 16px;
-  padding: 6px 0 8px;
-  border-bottom: 1px dashed var(--border);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-}
-.cited-by-label {
-  font-size: 11px;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-  font-weight: 600;
-  margin-right: 4px;
-}
-.cited-by-chip {
-  background: var(--surface-soft);
-  border: 1px solid var(--border);
-  color: var(--ink);
-  padding: 3px 9px;
-  border-radius: 999px;
-  font: 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  cursor: pointer;
-  transition: background 100ms, border-color 100ms;
-}
-.cited-by-chip:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
-}
-.cited-by-chip.is-flashing {
-  background: var(--warn-soft);
-  border-color: var(--warn);
-  color: var(--warn);
 }
 
 /* -------------------------- Edge hit area + hover ------------------------- */
@@ -1185,21 +1029,7 @@ body.landing {
   background: var(--bg, #fff);
 }
 body.landing .topbar { position: sticky; top: 0; z-index: 5; }
-body.landing .layout, body.landing .toc-drawer, body.landing .toc-backdrop { display: none !important; }
-
-.role-pills-top {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.role-pills-label {
-  font: 600 11px -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  color: var(--ink-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  margin-right: 4px;
-}
+body.landing .layout { display: none !important; }
 
 /* (Old `.diagram-stage` full-bleed block retired — the diagram now lives
    inside the Process section as an auxiliary visual aid; see `.process-aux`
@@ -1237,8 +1067,6 @@ body.step-page {
   min-height: 100vh;
 }
 body.step-page .layout,
-body.step-page .toc-drawer,
-body.step-page .toc-backdrop,
 body.step-page .narrative-pane,
 body.step-page .narrative-tabs { display: none !important; }
 
@@ -1349,7 +1177,6 @@ body.role-contractor .step-card { border-left-color: #d97706; }
 .step-body th, .step-body td { border: 1px solid var(--border, #e2e8f0); padding: 8px 10px; vertical-align: top; }
 .step-body th { background: #f8fafc; text-align: left; }
 .step-body code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 0.92em; }
-.step-body .cited-by-row { display: none; } /* hide the inter-page chip rail inside step pages */
 .cited-section + .cited-section {
   margin-top: 28px;
   padding-top: 22px;
@@ -1437,7 +1264,7 @@ body.fallback {
   min-height: 100vh;
   background: var(--bg, #fff);
 }
-body.fallback .layout, body.fallback .toc-drawer, body.fallback .toc-backdrop { display: none !important; }
+body.fallback .layout { display: none !important; }
 .fallback-main {
   flex: 1 1 auto;
   max-width: 880px;
@@ -1446,13 +1273,6 @@ body.fallback .layout, body.fallback .toc-drawer, body.fallback .toc-backdrop { 
   padding: 28px 22px 60px;
 }
 .fallback-main .manual { line-height: 1.6; }
-.fallback-main .cited-by-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 4px 0 12px;
-  font-size: 12px;
-}
 
 /* Responsive — keep step-nav stacked on narrow screens. */
 @media (max-width: 640px) {
@@ -1460,7 +1280,6 @@ body.fallback .layout, body.fallback .toc-drawer, body.fallback .toc-backdrop { 
   .step-nav-next { align-items: flex-start; }
   .step-card-header, .step-body { padding-left: 18px; padding-right: 18px; }
   .topbar-inner { flex-wrap: wrap; }
-  .role-pills-top { order: 3; width: 100%; }
 }
 
 
@@ -2197,17 +2016,6 @@ body.section-page .lp-section + .lp-section {
   border-top: 1px solid var(--border, #E2E8F0);
 }
 
-/* Body filter classes (set by the role-pill click handler) dim cells that
-   do not belong to the active role. The selector targets the new
-   diagram_render output: `g.fac-cell[data-role="..."]`. */
-body.filter-pm         .fac-cell:not([data-role="pm"])         { opacity: 0.20; }
-body.filter-pm         .fac-lane:not([data-role="pm"])         { opacity: 0.45; }
-body.filter-contractor .fac-cell:not([data-role="contractor"]) { opacity: 0.20; }
-body.filter-contractor .fac-lane:not([data-role="contractor"]) { opacity: 0.45; }
-body.filter-fac_team   .fac-cell:not([data-role="fac_team"])   { opacity: 0.20; }
-body.filter-fac_team   .fac-lane:not([data-role="fac_team"])   { opacity: 0.45; }
-
-
 /* ──────────────────────────────────────────────────────────────────────────
    ROLE PAGES  (dist/role/{pm,fac_team,contractor}.html)
    ────────────────────────────────────────────────────────────────────────── */
@@ -2313,8 +2121,7 @@ body.role-contractor .role-timing-label { color: var(--coe-amber, #D97706); }
 .asset-card,
 .role-card-link,
 .role-step-item,
-.step-nav-pill,
-.cited-by-chip {
+.step-nav-pill {
   cursor: pointer;
 }
 /* Force a consistent arrow indicator at the foot of every card-shaped link.
@@ -2334,7 +2141,6 @@ body.role-contractor .role-timing-label { color: var(--coe-amber, #D97706); }
 /* ── PATTERN 2 hardening: inline chips/pills */
 .step-section-ref, .step-pdf-ref,
 .qr-pill,
-.cited-by-chip,
 .role-card-pill[href] {           /* role-card-pill is sometimes <a>, sometimes <span> */
   cursor: pointer;
 }
@@ -2414,5 +2220,5 @@ a.qr-pill:hover {
 
 /* ── Cursor helpfulness on diagram cells (already set elsewhere; this also
    applies to the clickable elements inside the SVG). */
-.fac-cell-link, .fac-edge-link, .fac-branch-link, .fac-lane-link { cursor: pointer; }
+.fac-cell-link, .fac-edge-link, .fac-lane-link { cursor: pointer; }
 

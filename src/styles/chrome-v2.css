@@ -149,34 +149,6 @@
   border-bottom-color: var(--color-navy);
 }
 
-.coe-search {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  padding: var(--sp-3) 0;
-}
-.coe-search-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-}
-.coe-search-input {
-  font: 14px/1.2 var(--font-sans);
-  padding: var(--sp-2) var(--sp-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-alt);
-  min-width: 220px;
-  color: var(--color-text);
-}
-.coe-search-input:focus {
-  outline: 2px solid var(--color-navy);
-  outline-offset: -1px;
-  background: var(--color-surface);
-}
-
 /* ---- Footer ---- */
 .coe-footer {
   background: var(--color-surface-alt);
@@ -238,74 +210,7 @@
   max-width: var(--measure);
 }
 
-/* ---- D2: Infrastructure-type chip row (landing) ---- */
-.infra-chips {
-  margin: var(--sp-5) auto var(--sp-6);
-  max-width: 1280px;
-  padding: 0 var(--sp-5);
-  font-family: var(--font-sans);
-}
-.infra-chips-label {
-  margin: 0 0 var(--sp-2);
-  font: 600 11px/1.2 var(--font-sans);
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: var(--color-text-muted);
-}
-.infra-chips-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-3);
-}
-.infra-chip-item {
-  display: flex;
-}
-.infra-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  padding: var(--sp-2) var(--sp-4);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  color: var(--color-text);
-  text-decoration: none;
-  font: 600 14px/1 var(--font-sans);
-  transition: background 120ms ease, border-color 120ms ease, transform 100ms ease;
-}
-.infra-chip:hover,
-.infra-chip:focus-visible {
-  background: var(--color-navy);
-  color: var(--color-surface);
-  border-color: var(--color-navy);
-  outline: none;
-  transform: translateY(-1px);
-}
-.infra-chip:hover .infra-chip-cite,
-.infra-chip:focus-visible .infra-chip-cite {
-  color: rgba(255, 255, 255, 0.85);
-  background: rgba(255, 255, 255, 0.15);
-}
-.infra-chip-icon {
-  font-size: 16px;
-  line-height: 1;
-}
-.infra-chip-label {
-  white-space: nowrap;
-}
-.infra-chip-cite {
-  font: 600 11px/1 var(--font-sans);
-  color: var(--color-navy);
-  background: var(--color-surface-alt);
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
-  transition: color 120ms ease, background 120ms ease;
-}
-
-/* ---- D4: Process spine ---- */
+/* ---- Process spine ---- */
 .process-spine {
   list-style: none;
   counter-reset: spine-step;
@@ -575,9 +480,5 @@ body.filter-severity-na    .def-card:not([data-severity="na"]) {
   }
   .coe-nav-list {
     flex-wrap: wrap;
-  }
-  .coe-search-input {
-    width: 100%;
-    min-width: 0;
   }
 }
