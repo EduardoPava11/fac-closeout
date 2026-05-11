@@ -1,17 +1,15 @@
-.PHONY: all site islands clean serve fmt ci check clippy test wasm-build
+.PHONY: all site clean serve fmt ci check clippy test
 
-all: site islands
+# Convenience: `make` and `make all` both produce the website.
+all: site
 
 site:
 	cargo run --bin build-site
 
-islands:
-	cd islands && wasm-pack build --target web --release --no-typescript --out-dir ../dist/islands-pkg
-
 clean:
-	rm -rf dist/* target/wasm32-unknown-unknown islands/dist islands/pkg
+	rm -rf dist/*
 
-serve: all
+serve: site
 	@echo "Open file://$(PWD)/$${COE_DIST_DIR:-dist}/index.html"
 	@open $${COE_DIST_DIR:-dist}/index.html 2>/dev/null || true
 
@@ -28,8 +26,5 @@ clippy:
 test:
 	cargo test --workspace
 
-wasm-build:
-	cd islands && wasm-pack build --target web --release --no-typescript --out-dir ../dist/islands-pkg
-
 # Full local CI chain, mirrors .github/workflows/ci.yml.
-ci: check clippy test wasm-build site
+ci: check clippy test site

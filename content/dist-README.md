@@ -35,7 +35,6 @@ No server, no build step, no internet connection required.
 | `role/pm.html`, `role/fac_team.html`, `role/contractor.html` | Per-role timing tables and responsibilities |
 | `closeout_manual_2023.pdf` | Original authoritative manual (30 MB) |
 | `images/` | 47 deficiency photographs referenced from the gallery |
-| `islands-pkg/` | WebAssembly bundle for enhanced search/filtering |
 
 ## Notes for reviewers
 

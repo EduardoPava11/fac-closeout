@@ -38,25 +38,22 @@ straight into `manual.html#sec-X-X`. There are no per-step scaffold pages.
 ## Prerequisites
 
 - Rust stable (edition 2021; workspace `[lints]` requires 1.74+)
-- [`wasm-pack`](https://rustwasm.github.io/wasm-pack/installer/) for the
-  islands build
 - `make` (the canonical build driver — `Cargo.toml` alone is not enough)
 
 ## Build
 
 ```sh
-make site      # cargo run --bin build-site → dist/*.html
-make islands   # wasm-pack build islands → dist/islands-pkg/
-make all       # both
+make site      # cargo run --bin build-site → dist/*.html (12 HTML pages)
+make all       # alias for `make site`
 make serve     # build + open dist/index.html
-make clean     # rm -rf dist/* target/wasm32-unknown-unknown islands/pkg
+make clean     # rm -rf dist/*
 ```
 
 Or run the full developer-hygiene chain locally before pushing:
 
 ```sh
 make fmt       # cargo fmt --all
-make ci        # fmt-check + clippy + tests + wasm-pack build
+make ci        # fmt-check + clippy + tests + make site
 ```
 
 ## Directory map
@@ -88,8 +85,7 @@ make ci        # fmt-check + clippy + tests + wasm-pack build
 │   ├── assets.rs           # stylesheet concat + image/PDF mirror
 │   └── styles/             # tokens.css, base.css, legacy.css,
 │                           # chrome-v2.css, pdf-index.css
-├── islands/                # WASM crate (wasm-bindgen + web-sys)
-├── site-dto/               # shared serde DTOs (server ↔ WASM)
+├── site-dto/               # shared serde DTOs (typed TOML row records)
 ├── content/
 │   ├── manual/closeout_manual.md       # rendered as manual.html
 │   ├── manual/manual_index.toml        # 72 PDF section entries
@@ -112,17 +108,14 @@ make ci        # fmt-check + clippy + tests + wasm-pack build
   [`content/manual/RECONCILIATION.md`](content/manual/RECONCILIATION.md).
 - **Build is portable** — `cargo run --bin build-site` runs from any
   CWD. Set `COE_PROJECT_ROOT=…` for the input root, `COE_DIST_DIR=…` for
-  the output, `COE_THEME=v1` to roll back to the legacy chrome,
-  `COE_STRICT=0` to relax fail-fast behavior on partial content trees.
+  the output, `COE_STRICT=0` to relax fail-fast behavior on partial
+  content trees.
 - **`make ci` is the developer-hygiene gate**: fmt-check, clippy
-  `-D warnings`, `cargo test --workspace` (20 tests), `wasm-pack build`,
-  final `make site`. CI is green on every commit.
+  `-D warnings`, `cargo test --workspace`, final `make site`. CI is
+  green on every commit.
 - **CSS lives in `src/styles/`** as five concatenated files (see
-  `assets.rs`). `legacy.css` is the historical monolith; new selectors
-  prefer the layered files (`tokens.css` first, then component CSS).
-- **WASM islands** (`islands/`) are sibling enhancements. Today the
-  static build is self-sufficient; the bundle ships for forward
-  compatibility but isn't required to view the site.
+  `assets.rs`). New selectors prefer the layered files (`tokens.css`
+  first, then component CSS).
 
 ## Audience
 
