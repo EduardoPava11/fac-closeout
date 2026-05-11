@@ -7,8 +7,12 @@ No server, no build step, no internet connection required.
 
 ## How to view
 
-1. Open `index.html` in any modern web browser (Safari, Chrome, Firefox,
-   Edge — anything from 2020 onward).
+1. Open `index.html` in any modern web browser. Tested in **Safari
+   15.4+, Chrome 105+, Firefox 121+, and Edge (Chromium)**. Older
+   engines such as Internet Explorer 11 are not supported — the
+   deficiency-photo filter relies on the CSS `:has()` pseudo-class, a
+   2022-and-newer feature, and gracefully degrades to a static gallery
+   in browsers that lack it.
 2. The landing page offers five entry points organised by the question a
    reader arrives with:
    - **Vocabulary** — what the words in the manual mean
