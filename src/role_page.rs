@@ -1,13 +1,23 @@
 //! Per-role overview pages — `dist/role/{role_id}.html`.
 //!
-//! One page per swimlane (PM / Contractor / FAC Team). Each page mirrors the
-//! shape of `step_page.rs` but at role granularity: a coloured banner, the
-//! role's full responsibility prose lifted from §1.2 Table 1 (extracted from
-//! the rendered manual HTML), a list of every step in the role's swimlane
-//! linking to its `step/{id}.html`, and a footer.
+//! Three pages, one per swimlane (PM / Contractor / FAC Team). Each one:
 //!
-//! The diagram links to these pages via the SVG `<a class="fac-lane-link">`
-//! wrappers in `diagram_render.rs`.
+//!   * a coloured banner with the role name and one-line summary,
+//!   * the role's §1.2 Table 1 cell verbatim (the `long` field),
+//!   * a "Also assigned to this role elsewhere in the manual" list of
+//!     `RoleNote` entries — every extra responsibility cited to its
+//!     governing section (§2.1.1, §2.1.4, §1.3, etc.),
+//!   * the list of every step in the role's swimlane, each linking into
+//!     the manual at `../manual.html#sec-X-X`,
+//!   * a "Timings this role owns" rail of `RoleTiming` entries — each
+//!     row carries an optional `note` to flag manual-internal conflicts
+//!     (used today on the Contractor 120-day row to surface the
+//!     §2.3.1 / §2.3.2 disagreement).
+//!
+//! Entry points into these pages:
+//!   * the Roles card on `roles.html` (one tile per role),
+//!   * the SVG swimlane bars on `process.html` (one click per lane),
+//!   * the global nav "Roles" item.
 
 use maud::{html, Markup, PreEscaped, DOCTYPE};
 use std::collections::BTreeMap;

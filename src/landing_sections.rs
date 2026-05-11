@@ -1,21 +1,24 @@
-//! Landing-page reference sections — organized by the *reader's question*,
-//! mapped onto the closeout manual's authoritative structure.
+//! Body markup for the five reader-question pages. Each `render_*`
+//! function returns the section body that `section_page.rs` wraps in
+//! shared chrome to produce one of:
 //!
-//! Six sections, in this order:
-//!
-//!  1. **Vocabulary**  — "What do these words mean?"           (§1.1)
-//!  2. **Roles**       — "Who is responsible for what?"          (§1.2 + §1.3)
-//!  3. **Process**     — "What happens, in what order, by when?" (Part 2; the
-//!     FAC General Process drawio diagram embeds here as an auxiliary
-//!     visual, not the page hero)
+//!  1. **Vocabulary**  — "What do these words mean?"             (§1.1)
+//!  2. **Roles**       — "Who is responsible for what?"          (§1.2)
+//!  3. **Process**     — "What happens, in what order, by when?" (Part 2)
 //!  4. **Standards**   — "What counts as a deficiency?"          (Part 3)
-//!  5. **Procedures**  — "What if something is unusual or disputed?"
-//!     (§2.1.4, §2.3.2.1, §2.3.3, §3.1, §3.2 + permits)
-//!  6. **Authorities** — "Where does the *real* rule live?"      (external
-//!     documents cited throughout)
+//!  5. **Procedures**  — "What if it's unusual or disputed?"     (§2 + §3.1, §3.2)
 //!
-//! Anchor hrefs target either `manual.html#sec-...` (the single-page
-//! fallback) or a per-step page under `step/`.
+//! Every clickable element resolves to `manual.html#sec-X-X` — there are
+//! no per-step scaffold pages anymore. Vocabulary cards open the §1.1
+//! anchor; role cards open the relevant `role/{id}.html`; asset cards
+//! open the matching Part 3 anchor; the Process page additionally
+//! renders the FAC General Process diagram as an auxiliary visual whose
+//! cells are themselves manual-anchor deeplinks.
+//!
+//! The data lives in `const` arrays at the top of this file
+//! (VOCABULARY, ROLES, ASSETS, PROCEDURES, PROCESS_SPINE). Every claim
+//! in those arrays was audited against the PDF in May 2026; see
+//! the commit history for the audit findings.
 
 use maud::{html, Markup, PreEscaped};
 

@@ -1,9 +1,19 @@
-//! HTML page assembly. Two entry points:
-//!  - `render_landing` — card-portal landing. Five large entry-point cards
-//!    (Vocabulary / Roles / Process / Standards / Procedures), each linking
-//!    to its own dedicated section page. No long scroll on the landing.
-//!  - `render_manual_fallback` — single-page full manual (Ctrl-F escape hatch),
-//!    written to `/manual.html`.
+//! HTML page assembly for the two largest top-level surfaces:
+//!
+//!  * `render_landing` — `dist/index.html`. The card portal. Five large
+//!    entry-point tiles (Vocabulary / Roles / Process / Standards /
+//!    Procedures); each links to its dedicated section page. The landing
+//!    is intentionally short — no long scroll, no curated content beyond
+//!    the tiles themselves.
+//!
+//!  * `render_manual_fallback` — `dist/manual.html`. The full manual on
+//!    one page, with a sticky left-rail sidebar TOC sourced from
+//!    `manual_index.toml` (the PDF-authoritative index). Each TOC row is
+//!    a `#sec-X-X` anchor that scrolls the body to the matching section.
+//!    Despite the historical name (when this surface was just a Ctrl-F
+//!    fallback) it is now a primary destination — the SVG diagram, the
+//!    Manual Index page, and the curated section pages all deeplink
+//!    into it.
 
 use maud::{html, Markup, PreEscaped, DOCTYPE};
 

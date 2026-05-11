@@ -1,3 +1,26 @@
+//! Markdown → HTML for the manual body. Loads
+//! `content/manual/closeout_manual.md`, runs four pre-processors, then
+//! invokes pulldown-cmark and wraps the resulting headings in
+//! `<section class="manual-section">` blocks so manual.html's sticky
+//! sidebar can deep-link into each one.
+//!
+//! Pre-processing pipeline (top to bottom in `render`):
+//!
+//! 1. `strip_front_matter` — drop YAML/TOML header if present.
+//! 2. `sanitize_chars`    — replace decorative Unicode with safe HTML entities.
+//! 3. `strip_cited_from_diagram` — remove `**Cited from diagram:** …` lines
+//!    inherited from the pre-restructure era when each manual section
+//!    advertised which step-scaffold pages cited it. Step pages were
+//!    deleted in the PDF-first restructure, so the lines are noise.
+//! 4. `expand_callouts`   — convert `> [!verify] …` / `> [!note] …`
+//!    blockquotes into `<div class="callout">` blocks pulldown-cmark
+//!    cannot natively produce.
+//!
+//! After pulldown-cmark renders, `wrap_sections` brackets every heading
+//! whose id begins with `sec-` or `part-` in a `<section>` element so the
+//! sidebar TOC's `#sec-X-X` anchors land on a structural unit, not a
+//! bare heading.
+
 use pulldown_cmark::{html, Event, HeadingLevel, Options, Parser, Tag, TagEnd};
 
 #[derive(Debug, Clone)]

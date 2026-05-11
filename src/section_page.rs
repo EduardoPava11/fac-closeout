@@ -1,9 +1,14 @@
 //! Per-section dedicated entry-point pages — `dist/{section_slug}.html`.
 //!
-//! Each of the five reader-question sections gets its own page so the
-//! landing can be a card portal instead of a long scroll. The page chrome
-//! is shared (header, topbar, role pills, footer); the body is whatever
-//! Markup the section renderer produced (see `landing_sections::render_*`).
+//! Five pages, one per reader question (Vocabulary, Roles, Process,
+//! Standards, Procedures). The landing portal links into these so the
+//! landing itself can be a short card grid instead of a long scroll.
+//!
+//! Page chrome (header nav, footer, Treaty 6 acknowledgment) is shared
+//! across all five via `crate::chrome::header_v2` / `footer_v2`. The body
+//! markup is produced by the `landing_sections::render_*` family — one
+//! renderer per slug. This module is the shell; `landing_sections` is
+//! the content.
 
 use maud::{html, Markup, PreEscaped, DOCTYPE};
 use std::fs;

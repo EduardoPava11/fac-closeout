@@ -40,6 +40,10 @@ pub struct BuildConfig {
     pub pdf_dst: PathBuf,
     pub images_src: PathBuf,
     pub images_dst: PathBuf,
+    /// Reviewer-facing README that gets copied into `dist/` so the build
+    /// output folder is fully self-explanatory when submitted on its own.
+    pub readme_src: PathBuf,
+    pub readme_dst: PathBuf,
     /// When `false`, individual loaders skip past malformed/missing content
     /// instead of failing the whole build. Set via `COE_STRICT=0`. Today
     /// this field is read only by the `coe_strict_zero` unit test; loaders
@@ -103,6 +107,8 @@ impl BuildConfig {
             pdf_dst: dist_dir.join("closeout_manual_2023.pdf"),
             images_src: content_dir.join("images"),
             images_dst: dist_dir.join("images"),
+            readme_src: content_dir.join("dist-README.md"),
+            readme_dst: dist_dir.join("README.md"),
             content_dir,
             dist_dir,
             strict,

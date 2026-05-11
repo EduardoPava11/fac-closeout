@@ -1,5 +1,18 @@
-//! Loads `content/quick_reference.toml` and renders the sticky reference card
-//! shown at the top of the right pane. Pills link to manual § anchors.
+//! Quick-reference rails — timings (8), thresholds (13), permits (5).
+//!
+//! Loads `content/quick_reference.toml` and emits three HTML fragments
+//! that get embedded in the relevant section pages:
+//!
+//!   * timings  → embedded on `process.html` above the SVG diagram
+//!   * thresholds → embedded on `standards.html` below the asset grid
+//!   * permits  → embedded on `procedures.html` below the procedure cards
+//!
+//! Each entry renders as a `<a class="qr-pill">` whose href is the full
+//! path `manual.html#sec-X-X-X` — quick-ref rails live on pages other
+//! than manual.html, so a bare `#sec-…` fragment would dead-end on the
+//! current page. Entries without a `ref_section` render as a `<div>`
+//! instead and skip the hover animation (see CSS: only `a.qr-pill`
+//! transitions on hover).
 
 use std::path::Path;
 

@@ -1,3 +1,23 @@
+//! `build-site` — the static-site generator for the Transportation Contract
+//! Close-Out website. Reads every input under `content/`, renders the
+//! 14-page HTML site into `dist/`, and embeds a sibling WebAssembly bundle
+//! for client-side filtering.
+//!
+//! Reading order for a new contributor:
+//!
+//! 1. `config.rs`        — where build paths and theme come from
+//! 2. `model.rs`         — the typed schema for the diagram + manual_refs TOML
+//! 3. `manual_index.rs`  — authoritative PDF section index (72 entries)
+//! 4. `manual.rs`        — markdown → HTML with section-wrapping
+//! 5. `diagram_layout.rs`+ `diagram_render.rs` — drawio mxfile → our SVG
+//! 6. `page.rs`          — landing portal + the full-manual fallback shell
+//! 7. `section_page.rs`  — the five per-question entry pages
+//! 8. `role_page.rs`     — three per-role overview pages
+//! 9. `manual_index_page.rs` — the filterable flat index of all 72 sections
+//! 10. `deficiency_page.rs`  — photo library (v2 theme only)
+//!
+//! Each renderer is independent; `main()` below is the orchestrator.
+
 mod assets;
 mod chrome;
 mod config;
@@ -63,18 +83,23 @@ fn main() -> Result<()> {
     let diagram = diagram_render::render(&diagram_data, &model);
 
     fs::create_dir_all(&cfg.dist_dir)?;
-    assets::mirror_all(&[(path_str(&cfg.pdf_src), path_str(&cfg.pdf_dst))])?;
+    assets::mirror_all(&[
+        (path_str(&cfg.pdf_src), path_str(&cfg.pdf_dst)),
+        (path_str(&cfg.readme_src), path_str(&cfg.readme_dst)),
+    ])?;
     let image_count = assets::mirror_dir(path_str(&cfg.images_src), path_str(&cfg.images_dst))?;
     let dist = path_str(&cfg.dist_dir);
 
     // ── 1) Landing page — card portal of five entry points ─────────────
+    //     The BOM (\u{FEFF}) prefix forces every page to be detected as
+    //     UTF-8 by strict parsers and legacy viewers; harmless to browsers.
     let landing = page::render_landing(&cfg.theme);
     let mut landing_out = String::with_capacity(landing.0.len() + 3);
     landing_out.push('\u{FEFF}');
     landing_out.push_str(&landing.0);
     fs::write(format!("{dist}/index.html"), &landing_out)?;
 
-    // ── 1b) Per-section dedicated entry-point pages ────────────────────
+    // ── 2) Per-section entry-point pages (one per reader question) ─────
     let section_pages = [
         section_page::SectionPage {
             slug: "vocabulary",
@@ -115,16 +140,17 @@ fn main() -> Result<()> {
     let section_count = section_page::write_all(dist, &section_pages, &cfg.theme)
         .with_context(|| "rendering per-section entry-point pages")?;
 
-    // ── 2) Per-step pages removed — the SVG now deeplinks straight into
-    // manual.html#sec-X-X for each step. The 24 scaffold pages duplicated
-    // manual content and only existed to wrap the SVG's clicks.
+    // (Per-step pages were intentionally deleted: the SVG diagram now
+    // deeplinks straight into manual.html#sec-X-X for each step, so the
+    // 24 scaffold pages that used to live at dist/step/*.html no longer
+    // exist. See diagram_render::render — step_to_href map.)
 
-    // ── 3) Per-role overview pages ──────────────────────────────────────
+    // ── 3) Per-role overview pages (3 swimlanes) ───────────────────────
     let role_count =
         role_page::render_all(dist, FAC_GENERAL_DIAGRAM_ID, &model, &manual, &cfg.theme)
             .with_context(|| "rendering per-role pages")?;
 
-    // ── 3b) /deficiencies.html — D5 filterable photo library (v2 only).
+    // ── 4) Filterable photo library (v2 theme only) ────────────────────
     let def_count = if cfg.theme == "v2" {
         deficiency_page::render(&cfg.dist_dir, &deficiencies, &manual_index)
             .with_context(|| "rendering deficiencies.html")?
@@ -132,14 +158,14 @@ fn main() -> Result<()> {
         0
     };
 
-    // ── 4) /manual.html single-page full manual + sticky sidebar TOC ────
+    // ── 5) Full manual on a single page, with a sticky sidebar TOC ─────
     let manual_page = page::render_manual_fallback(&manual, &manual_index);
     let mut manual_out = String::with_capacity(manual_page.0.len() + 3);
     manual_out.push('\u{FEFF}');
     manual_out.push_str(&manual_page.0);
     fs::write(format!("{dist}/manual.html"), &manual_out)?;
 
-    // ── 4b) /manual-index.html — flat hierarchical section listing ──────
+    // ── 6) Flat hierarchical index of every PDF section (with filter) ──
     let index_count = manual_index_page::render(&cfg.dist_dir, &manual_index, &cfg.theme)
         .with_context(|| "rendering manual-index.html")?;
 
