@@ -87,6 +87,12 @@ action      = "Replace"
 ref_section = "3.3.9"
 
 [[threshold]]
+metric      = "Concrete localised settlement"
+limit       = "> 6 mm over 3 m"
+action      = "Replace"
+ref_section = "3.3.9"
+
+[[threshold]]
 metric      = "Asphalt linear grade"
 limit       = "± 0.1%"
 action      = "Repair"

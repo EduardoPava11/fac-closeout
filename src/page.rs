@@ -8,64 +8,7 @@
 use maud::{html, Markup, PreEscaped, DOCTYPE};
 
 use crate::manual::Manual;
-
-/// One row of the infrastructure-type chip strip rendered above the
-/// landing card grid in v2 mode. The five chips map 1:1 to the SVG's
-/// `Surface / Drainage / Landscape / Electrical / Structures` infrastructure
-/// fork — the same decision a FAC team makes after receiving an inspection
-/// request.
-struct InfraChip {
-    label: &'static str,
-    /// Single emoji glyph as a stand-in for an icon set. `aria-hidden`
-    /// in the rendered markup so screen readers skip it.
-    icon: &'static str,
-    /// Destination href. Today: anchor inside `manual.html` for the most
-    /// representative Part 3 subsection. D5 will repoint these at
-    /// `deficiencies.html?material=…` once the gallery exists.
-    href: &'static str,
-    /// Short citation rendered as the third pill row.
-    cite: &'static str,
-}
-
-// D5 made these meaningful — chips with a corresponding photo set deeplink
-// into the gallery with the matching `?material=` filter pre-applied.
-// Landscape/Structures keep manual-anchor destinations because there are
-// no photo entries for those materials today.
-const INFRA_CHIPS: &[InfraChip] = &[
-    InfraChip {
-        label: "Surface",
-        icon: "▣",
-        // Surface = asphalt + concrete combined. The gallery's per-material
-        // filter is single-select, so we land on asphalt as the most
-        // common surface defect family. User can switch to concrete in-page.
-        href: "deficiencies.html?material=asphalt",
-        cite: "§3.3 + §3.4 + §3.5",
-    },
-    InfraChip {
-        label: "Drainage",
-        icon: "💧",
-        href: "deficiencies.html?material=drainage",
-        cite: "§3.7",
-    },
-    InfraChip {
-        label: "Landscape",
-        icon: "🌿",
-        href: "manual.html#sec-3-8",
-        cite: "§3.8 + §3.9",
-    },
-    InfraChip {
-        label: "Electrical",
-        icon: "💡",
-        href: "deficiencies.html?material=streetlight",
-        cite: "§3.6",
-    },
-    InfraChip {
-        label: "Structures",
-        icon: "🌉",
-        href: "manual.html#sec-3-10",
-        cite: "§3.10",
-    },
-];
+use crate::manual_index::{ManualIndex, ManualIndexEntry};
 
 const CSS: &str = crate::assets::STYLESHEET;
 
@@ -139,29 +82,6 @@ pub fn render_landing(theme: &str) -> Markup {
                     "An educational resource derived from the "
                     strong { "City of Edmonton 2023 Transportation Contract Close-Out Manual" }
                     ". Five entry points — pick the question you arrived with."
-                }
-            }
-            // D2: Infrastructure-type entry chips (v2 only). Above the
-            // linear 5-card spine so field inspectors jump straight to
-            // their material; contractors take the spine.
-            //
-            // hrefs point at manual subsections today; D5 will repoint
-            // them to /deficiencies.html?material=… once that surface
-            // exists.
-            @if theme == "v2" {
-                nav.infra-chips aria-label="Inspect by infrastructure type" {
-                    p.infra-chips-label { "Inspecting today?" }
-                    ul.infra-chips-list {
-                        @for chip in INFRA_CHIPS {
-                            li.infra-chip-item {
-                                a.infra-chip href=(chip.href) {
-                                    span.infra-chip-icon aria-hidden="true" { (chip.icon) }
-                                    span.infra-chip-label { (chip.label) }
-                                    span.infra-chip-cite { (chip.cite) }
-                                }
-                            }
-                        }
-                    }
                 }
             }
             div.portal-grid {
@@ -249,24 +169,12 @@ pub fn render_landing(theme: &str) -> Markup {
     }
 }
 
-/// Inline IIFE that wires the role pills' click handlers. Used only on the
-/// section page that contains the diagram (process.html). Toggles body
-/// classes that the SVG's CSS uses to dim non-matching cells.
-pub const ROLE_PILL_SCRIPT: &str = r#"
-(function(){
-  var pills = document.querySelectorAll('.role-pill');
-  pills.forEach(function(p){
-    p.addEventListener('click', function(){
-      var role = p.dataset.role || 'all';
-      pills.forEach(function(q){ q.classList.toggle('is-active', q===p); });
-      document.body.classList.remove('filter-pm','filter-contractor','filter-fac_team');
-      if (role !== 'all') document.body.classList.add('filter-' + role);
-    });
-  });
-})();
-"#;
-
-pub fn render_manual_fallback(manual: &Manual) -> Markup {
+pub fn render_manual_fallback(manual: &Manual, index: &ManualIndex) -> Markup {
+    let roots: Vec<&ManualIndexEntry> = index
+        .entries()
+        .iter()
+        .filter(|e| e.parent.is_empty())
+        .collect();
     html! {
         (DOCTYPE)
         html lang="en" {
@@ -277,46 +185,77 @@ pub fn render_manual_fallback(manual: &Manual) -> Markup {
                 title { "Closeout Manual — full text" }
                 style { (PreEscaped(CSS)) }
             }
-            // Reconciled to use the same `body.section-page` chrome as
-            // section pages — single-column scroll, uniform topbar + footer,
-            // no legacy TOC drawer.
-            body.section-page.fallback-page {
-                header.topbar {
-                    div.topbar-inner {
-                        a.btn-link.back-to-portal href="index.html" { "← All sections" }
-                        div.brand.brand-compact {
-                            span.brand-mark { "FAC" }
-                            div.brand-text {
-                                div.brand-title { "Full closeout manual" }
+            body.theme-v2.section-page.fallback-page {
+                (crate::chrome::header_v2("manual-index", ""))
+                main id="main" class="section-main" {
+                    div.manual-layout {
+                        aside.manual-toc-sidebar aria-label="Manual section index" {
+                            h2 { "Sections" }
+                            ol.manual-toc-list {
+                                @for root in &roots {
+                                    (render_toc_entry(root, index, 1))
+                                }
                             }
                         }
-                        div.topbar-actions {
-                            a.btn-link href="closeout_manual_2023.pdf" target="_blank" rel="noopener" { "PDF ↗" }
-                            button.btn-link onclick="window.print()" { "Print" }
+                        div.manual-body {
+                            div.section-page-intro {
+                                h1.section-page-heading { "2023 Transportation Contract Close-Out Manual" }
+                                p.section-page-lead {
+                                    "Full text of the manual, in PDF order. Use the side index to jump between sections, or Ctrl-F to search. The "
+                                    a href="closeout_manual_2023.pdf" target="_blank" rel="noopener" { "PDF (↗)" }
+                                    " is the authoritative source."
+                                }
+                            }
+                            article.manual {
+                                (PreEscaped(&manual.html))
+                            }
                         }
                     }
                 }
-                main.section-main {
-                    div.section-page-intro {
-                        h1.section-page-heading { "Full closeout manual" }
-                        p.section-page-lead { "Single-page render of the 2023 Transportation Contract Close-Out Manual. Use Ctrl-F to search, the Print button to print, or the PDF button for the authoritative source." }
-                    }
-                    article.manual {
-                        (PreEscaped(&manual.html))
-                    }
-                }
-                footer.site-footer {
-                    div.footer-inner {
-                        div.footer-row {
-                            "Source: "
-                            a href="closeout_manual_2023.pdf" target="_blank" rel="noopener" { "2023 Transportation Contract Close-Out Manual (PDF)" }
-                        }
-                        div.footer-row.muted {
-                            "General explanatory resource. The Manual and the executed Contract Documents govern."
-                        }
+                (crate::chrome::footer_v2(""))
+            }
+        }
+    }
+}
+
+/// Sidebar TOC row. Mirrors `manual_index_page::render_entry` but with
+/// smaller-footprint classes for the sticky rail. Recursive: children
+/// nest under their parent so the hierarchy stays visible.
+fn render_toc_entry(entry: &ManualIndexEntry, index: &ManualIndex, depth: usize) -> Markup {
+    let children: Vec<&ManualIndexEntry> = index
+        .entries()
+        .iter()
+        .filter(|e| e.parent == entry.number)
+        .collect();
+    html! {
+        li.(format!("manual-toc-item manual-toc-depth-{depth}")) {
+            a.manual-toc-link href=(format!("#{}", entry.slug)) {
+                span.manual-toc-number { (toc_number(&entry.number)) }
+                span.manual-toc-title { (entry.title) }
+            }
+            @if !children.is_empty() {
+                ol.manual-toc-children {
+                    @for c in &children {
+                        (render_toc_entry(c, index, depth + 1))
                     }
                 }
             }
         }
     }
+}
+
+fn toc_number(number: &str) -> String {
+    if let Some(rest) = number.strip_prefix("sec-") {
+        if rest == "intro" {
+            return String::new();
+        }
+        if let Some(letter) = rest.strip_prefix("appendix-") {
+            return format!("App.{}", letter.to_uppercase());
+        }
+        return rest.to_uppercase();
+    }
+    if let Some(rest) = number.strip_prefix("part-") {
+        return format!("Part {rest}");
+    }
+    number.to_string()
 }

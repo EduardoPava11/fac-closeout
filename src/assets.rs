@@ -24,6 +24,10 @@ pub const STYLESHEET: &str = concat!(
     // v2 chrome styles. Always concatenated; only applies when the v2
     // chrome DOM (header.coe-header / footer.coe-footer) is rendered.
     include_str!("styles/chrome-v2.css"),
+    "\n",
+    // PDF-first surfaces: standalone Manual Index page and the sticky
+    // sidebar TOC on manual.html. Both consume manual_index.toml.
+    include_str!("styles/pdf-index.css"),
 );
 
 pub fn mirror(src: &str, dst: &str) -> Result<()> {

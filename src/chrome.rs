@@ -15,18 +15,20 @@ use maud::{html, Markup};
 /// Top of every v2 page. `current_slug` (one of "landing" | "vocabulary"
 /// | "roles" | "process" | "standards" | "procedures") gets the
 /// `.is-current` class so the active nav item is visually distinguished.
+/// The logo lockup is the Home affordance — there is no separate Home nav
+/// item.
 ///
 /// `assets_prefix` is the relative path back to dist root — empty `""` for
 /// pages at the dist root, `"../"` for pages under `dist/step/` or
 /// `dist/role/`. Used to prepend nav hrefs.
 pub fn header_v2(current_slug: &str, assets_prefix: &str) -> Markup {
     let nav_items = [
-        ("index.html", "landing", "Home"),
         ("vocabulary.html", "vocabulary", "Vocabulary"),
         ("roles.html", "roles", "Roles"),
         ("process.html", "process", "Process"),
         ("standards.html", "standards", "Standards"),
         ("procedures.html", "procedures", "Procedures"),
+        ("manual-index.html", "manual-index", "Manual index"),
     ];
     html! {
         // Skip-to-content link (WCAG 2.1 AA target). Visible only on focus.
@@ -62,14 +64,6 @@ pub fn header_v2(current_slug: &str, assets_prefix: &str) -> Markup {
                                 }
                             }
                         }
-                    }
-                    form.coe-search role="search" action="#" {
-                        label.coe-search-label for="coe-search-input" { "Search" }
-                        input id="coe-search-input" class="coe-search-input"
-                            type="search"
-                            name="q"
-                            placeholder="Search the manual…"
-                            autocomplete="off";
                     }
                 }
             }
@@ -107,7 +101,6 @@ pub fn footer_v2(assets_prefix: &str) -> Markup {
                         h2.coe-footer-heading { "Quick links" }
                         ul.coe-footer-list {
                             li { a href=(format!("{assets_prefix}manual.html")) { "Full manual (HTML)" } }
-                            li { a href=(format!("{assets_prefix}closeout_manual_2023.pdf")) target="_blank" rel="noopener" { "Manual (PDF)" } }
                             li { a href=(format!("{assets_prefix}process.html")) { "FAC process" } }
                         }
                     }

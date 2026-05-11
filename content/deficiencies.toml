@@ -225,12 +225,12 @@ alt_text = "Technical diagram of curb-and-gutter cross-section with millimeter c
 
 [[entries]]
 file = "concrete-failed-route-seal.jpg"
-material = "asphalt"
+material = "concrete"
 defect_type = "route_seal_failure"
 severity_hint = "major"
-manual_section_ref = "3.4.10"
-caption = "Failed route-and-seal"
-alt_text = "Failed asphalt route-and-seal crack treatment; sealant has lost adhesion to the routed walls."
+manual_section_ref = "3.3.1"
+caption = "Failed route-and-seal (no longer allowed on concrete)"
+alt_text = "Failed route-and-seal crack treatment on concrete; sealant has lost adhesion to the routed walls."
 
 [[entries]]
 file = "concrete-gouging-1.jpg"
@@ -271,11 +271,11 @@ alt_text = "Concrete with longitudinal crack exceeding 1.2 mm width or 300 mm le
 [[entries]]
 file = "concrete-loss-crossfall.jpg"
 material = "concrete"
-defect_type = "crossfall"
+defect_type = "cracking"
 severity_hint = "major"
-manual_section_ref = "3.3.10"
-caption = "Loss of crossfall (settlement)"
-alt_text = "Concrete surface that has settled, resulting in loss of the originally specified crossfall."
+manual_section_ref = "3.3.1"
+caption = "Crack causing loss of crossfall/profile"
+alt_text = "Concrete crack that has caused loss of the originally specified crossfall and profile."
 
 [[entries]]
 file = "concrete-ponding-driveway.jpg"
@@ -382,7 +382,7 @@ file = "drainage-frame-tolerance.jpg"
 material = "drainage"
 defect_type = "frame_elevation"
 severity_hint = "major"
-manual_section_ref = "3.7"
+manual_section_ref = "3.7.1"
 caption = "Manhole frame out of tolerance"
 alt_text = "Manhole frame elevation exceeds the 6 mm tolerance from the surrounding road surface."
 
@@ -400,7 +400,7 @@ file = "drainage-trim-lead.jpg"
 material = "drainage"
 defect_type = "improper_trim"
 severity_hint = "major"
-manual_section_ref = "3.7"
+manual_section_ref = "3.7.1"
 caption = "Improper trim/lead at frame"
 alt_text = "Improper trim or lead detail at drainage frame perimeter."
 
@@ -419,9 +419,9 @@ file = "streetlight-hand-hole-cover.jpg"
 material = "streetlight"
 defect_type = "hand_hole_cover"
 severity_hint = "major"
-manual_section_ref = "3.6.1"
+manual_section_ref = "3.6.2"
 caption = "Damaged hand-hole cover"
-alt_text = "Missing or damaged hand-hole cover on a pole base."
+alt_text = "Missing or damaged hand-hole cover on a luminaire pole."
 
 [[entries]]
 file = "streetlight-pole-base-damaged.jpg"

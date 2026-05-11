@@ -8,12 +8,12 @@ mod diagram_render;
 mod landing_sections;
 mod manual;
 mod manual_index;
+mod manual_index_page;
 mod model;
 mod page;
 mod quick_reference;
 mod role_page;
 mod section_page;
-mod step_page;
 
 use anyhow::{Context, Result};
 use std::fs;
@@ -46,14 +46,9 @@ fn main() -> Result<()> {
     let model = model::Model::load_many(&model_paths)
         .with_context(|| format!("loading {:?}", cfg.model_files))?;
 
-    let section_to_steps = model.section_to_steps();
     let step_meta = model.build_step_meta();
-    let step_labels: manual::StepLabelMap = step_meta
-        .iter()
-        .map(|(id, m)| (id.clone(), (m.label.clone(), m.diagram.clone())))
-        .collect();
 
-    let manual = manual::render(path_str(&cfg.manual_md), &section_to_steps, &step_labels)
+    let manual = manual::render(path_str(&cfg.manual_md))
         .with_context(|| format!("rendering {}", cfg.manual_md.display()))?;
 
     let quick_ref = quick_reference::load_and_render(&cfg.quick_ref_toml)
@@ -120,16 +115,9 @@ fn main() -> Result<()> {
     let section_count = section_page::write_all(dist, &section_pages, &cfg.theme)
         .with_context(|| "rendering per-section entry-point pages")?;
 
-    // ── 2) Per-step deep pages ──────────────────────────────────────────
-    let step_count = step_page::render_all(
-        dist,
-        FAC_GENERAL_DIAGRAM_ID,
-        &model,
-        &step_meta,
-        &manual,
-        &cfg.theme,
-    )
-    .with_context(|| "rendering per-step pages")?;
+    // ── 2) Per-step pages removed — the SVG now deeplinks straight into
+    // manual.html#sec-X-X for each step. The 24 scaffold pages duplicated
+    // manual content and only existed to wrap the SVG's clicks.
 
     // ── 3) Per-role overview pages ──────────────────────────────────────
     let role_count =
@@ -144,20 +132,24 @@ fn main() -> Result<()> {
         0
     };
 
-    // ── 4) /manual.html single-page full manual fallback ────────────────
-    let manual_page = page::render_manual_fallback(&manual);
+    // ── 4) /manual.html single-page full manual + sticky sidebar TOC ────
+    let manual_page = page::render_manual_fallback(&manual, &manual_index);
     let mut manual_out = String::with_capacity(manual_page.0.len() + 3);
     manual_out.push('\u{FEFF}');
     manual_out.push_str(&manual_page.0);
     fs::write(format!("{dist}/manual.html"), &manual_out)?;
+
+    // ── 4b) /manual-index.html — flat hierarchical section listing ──────
+    let index_count = manual_index_page::render(&cfg.dist_dir, &manual_index, &cfg.theme)
+        .with_context(|| "rendering manual-index.html")?;
 
     println!(
         "Wrote dist/index.html ({} bytes — card portal)",
         landing_out.len()
     );
     println!("Wrote dist/manual.html ({} bytes)", manual_out.len());
+    println!("Wrote dist/manual-index.html ({index_count} sections listed)");
     println!("Wrote dist/{{vocabulary,roles,process,standards,procedures}}.html ({section_count} entry-point pages)");
-    println!("Wrote dist/step/*.html ({step_count} step pages)");
     println!("Wrote dist/role/*.html ({role_count} role pages)");
     if def_count > 0 {
         println!("Wrote dist/deficiencies.html ({def_count} cards — v2 theme only)");

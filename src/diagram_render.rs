@@ -10,15 +10,21 @@
 //! thicken and brighten.
 //!
 //! Every visible element is wrapped in an `<a>`:
-//!   - Step `<g class="fac-cell">`   → `step/{step_id}.html`
-//!   - Edge `<g class="fac-edge">`   → `step/{target_step_id}.html`
-//!   - Branch label                  → `step/{target_step_id}.html`
+//!   - Step `<g class="fac-cell">`   → `manual.html#{primary_section_anchor}`
+//!   - Edge `<g class="fac-edge">`   → `manual.html#{target_step_anchor}`
+//!   - Branch label                  → `manual.html#{target_step_anchor}`
 //!   - Swimlane                       → `role/{role_id}.html`
+//!
+//! The SVG is illustrative — the authoritative content lives in
+//! `manual.html`. Each clickable element jumps the reader into the
+//! relevant manual section rather than into a per-step scaffold page.
+
+use std::collections::HashMap;
 
 use maud::{html, Markup, PreEscaped};
 
-use crate::diagram_layout::{Box2D, BranchLabel, DrawioGraph, Edge, Lane, Step};
-use crate::model::{Model, StepKind};
+use crate::diagram_layout::{Box2D, DrawioGraph, Edge, Lane, Step};
+use crate::model::{section_anchor, Model, StepKind};
 
 pub struct RenderedDiagram {
     pub svg: Markup,
@@ -35,17 +41,24 @@ const STEP_BORDER: f64 = 4.0; // role-coloured left border thickness
 
 pub fn render(graph: &DrawioGraph, model: &Model) -> RenderedDiagram {
     // Build a step lookup so edges can locate source/target geometry.
-    let step_by_id: std::collections::HashMap<&str, &Step> =
-        graph.steps.iter().map(|s| (s.id.as_str(), s)).collect();
+    let step_by_id: HashMap<&str, &Step> = graph.steps.iter().map(|s| (s.id.as_str(), s)).collect();
 
-    // For each role, find the matching lane bounds (used by per-role
-    // `<a class="fac-lane-link">` wrap).
-    let _lane_by_id: std::collections::HashMap<&str, &Lane> =
-        graph.lanes.iter().map(|l| (l.id.as_str(), l)).collect();
-
-    let _ = model; // model is currently unused inside the render itself; kept
-                   // in signature to allow future joins (e.g. role labels from
-                   // Lane.title overrides).
+    // Each step's primary manual anchor — the first manual_ref's section
+    // joined from the model's separate manual_ref table. Steps without any
+    // ref fall back to manual.html (top of the manual).
+    let step_sections = model.step_to_sections();
+    let step_to_href: HashMap<&str, String> = graph
+        .steps
+        .iter()
+        .map(|s| {
+            let primary = step_sections
+                .get(&s.id)
+                .and_then(|sections| sections.first())
+                .map(|sec| format!("manual.html#{}", section_anchor(sec)))
+                .unwrap_or_else(|| "manual.html".to_string());
+            (s.id.as_str(), primary)
+        })
+        .collect();
 
     let vb = graph.viewbox;
     let viewbox = format!("{} {} {} {}", vb.x, vb.y, vb.w, vb.h);
@@ -112,17 +125,16 @@ pub fn render(graph: &DrawioGraph, model: &Model) -> RenderedDiagram {
             // Edges first (lower z-index), then steps (top), then branch labels.
             @for edge in &graph.edges {
                 @if let (Some(src), Some(tgt)) = (step_by_id.get(edge.source.as_str()).copied(), step_by_id.get(edge.target.as_str()).copied()) {
-                    (render_edge(edge, src, tgt))
+                    (render_edge(edge, src, tgt, &step_to_href))
                 }
             }
 
             @for step in &graph.steps {
-                (render_step(step))
+                (render_step(step, &step_to_href))
             }
 
-            @for label in &graph.branch_labels {
-                (render_branch_label(label))
-            }
+            // Branch labels (YES/NO) are now drawn inline on each edge by
+            // render_edge — see graph.branch_labels intentionally unused.
         }
     };
 
@@ -168,14 +180,17 @@ fn render_lane(lane: &Lane) -> Markup {
     }
 }
 
-fn render_step(step: &Step) -> Markup {
+fn render_step(step: &Step, step_to_href: &HashMap<&str, String>) -> Markup {
     let role_class = format!("role-{}", step.role);
     let kind_class = match step.kind {
         StepKind::Action => "kind-action",
         StepKind::Decision => "kind-decision",
         StepKind::Terminator => "kind-terminator",
     };
-    let href = format!("step/{}.html", step.id);
+    let href = step_to_href
+        .get(step.id.as_str())
+        .cloned()
+        .unwrap_or_else(|| "manual.html".to_string());
     let b = step.bounds;
 
     let label_lines = wrap_label(&step.label, b.w - 14.0);
@@ -222,14 +237,38 @@ fn render_step(step: &Step) -> Markup {
     }
 }
 
-fn render_edge(edge: &Edge, src: &Step, tgt: &Step) -> Markup {
+fn render_edge(
+    edge: &Edge,
+    src: &Step,
+    tgt: &Step,
+    step_to_href: &HashMap<&str, String>,
+) -> Markup {
     let path = orthogonal_path(src.bounds, tgt.bounds);
-    let href = format!("step/{}.html", edge.target);
-    let cond_class = if edge.condition.is_empty() {
+    let href = step_to_href
+        .get(edge.target.as_str())
+        .cloned()
+        .unwrap_or_else(|| "manual.html".to_string());
+    let cond_lower = edge.condition.to_lowercase();
+    let cond_class = if cond_lower.is_empty() {
         String::new()
     } else {
-        format!("cond-{}", edge.condition.to_lowercase())
+        format!("cond-{cond_lower}")
     };
+
+    // Condition badge (YES / NO / etc) placed on the edge midpoint so the
+    // label is *part of* the arrow rather than a floating pill in the gutter.
+    let cond_text = edge.condition.to_uppercase();
+    let badge_class = match cond_text.as_str() {
+        "YES" => "branch-yes",
+        "NO" => "branch-no",
+        "" => "",
+        _ => "branch-other",
+    };
+    let mid_x = (src.bounds.cx() + tgt.bounds.cx()) / 2.0;
+    let mid_y = (src.bounds.cy() + tgt.bounds.cy()) / 2.0;
+    let pill_w = 30.0_f64;
+    let pill_h = 18.0_f64;
+
     html! {
         a.fac-edge-link
             href=(href)
@@ -246,40 +285,23 @@ fn render_edge(edge: &Edge, src: &Step, tgt: &Step) -> Markup {
                 path.fac-edge-stroke
                     d=(path)
                     marker-end="url(#fac-arrow)" {}
-            }
-        }
-    }
-}
-
-fn render_branch_label(label: &BranchLabel) -> Markup {
-    let href = format!("step/{}.html", label.target);
-    let b = label.bounds;
-    let text = if label.text.is_empty() {
-        "—".to_string()
-    } else {
-        label.text.clone()
-    };
-    let class = match text.to_uppercase().as_str() {
-        "YES" => "branch-yes",
-        "NO" => "branch-no",
-        _ => "branch-other",
-    };
-    html! {
-        a.fac-branch-link href=(href) target="_top" {
-            g.fac-branch-label.(class)
-                data-branch-source=(label.source)
-                data-branch-target=(label.target)
-            {
-                rect.fac-branch-pill
-                    x=(b.x) y=(b.y) width=(b.w.max(30.0)) height=(b.h.max(18.0))
-                    rx="9" ry="9" {}
-                text.fac-branch-text
-                    x=(b.x + b.w.max(30.0) / 2.0)
-                    y=(b.y + b.h.max(18.0) / 2.0)
-                    text-anchor="middle"
-                    dominant-baseline="middle"
-                {
-                    (text.to_uppercase())
+                @if !cond_text.is_empty() {
+                    g.fac-branch-label.(badge_class) {
+                        rect.fac-branch-pill
+                            x=(mid_x - pill_w / 2.0)
+                            y=(mid_y - pill_h / 2.0)
+                            width=(pill_w)
+                            height=(pill_h)
+                            rx="9" ry="9" {}
+                        text.fac-branch-text
+                            x=(mid_x)
+                            y=(mid_y)
+                            text-anchor="middle"
+                            dominant-baseline="middle"
+                        {
+                            (cond_text)
+                        }
+                    }
                 }
             }
         }

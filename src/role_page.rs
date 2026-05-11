@@ -18,15 +18,25 @@ use crate::model::Model;
 
 const CSS: &str = crate::assets::STYLESHEET;
 
+/// Role overview record. `long` is the §1.2 Table 1 cell verbatim (the only
+/// section that defines the role). `notes` carry related responsibilities
+/// the manual assigns elsewhere — each with its own citation so readers can
+/// trust where each clause comes from.
 struct RoleEntry {
-    /// Lane id from the model (e.g. "pm")
     id: &'static str,
-    /// Display name for the page heading
     title: &'static str,
-    /// One-line responsibility short
     short: &'static str,
-    /// Long responsibility prose pulled from §1.2 Table 1
+    /// Verbatim §1.2 Table 1 cell.
     long: &'static str,
+    /// Additional responsibilities sourced from sections other than §1.2.
+    /// Rendered as bullets under the prose, each with its citation.
+    notes: &'static [RoleNote],
+}
+
+struct RoleNote {
+    body: &'static str,
+    /// Section anchor (e.g. "2-1-1" → manual.html#sec-2-1-1).
+    section: &'static str,
 }
 
 const ROLES: &[RoleEntry] = &[
@@ -34,19 +44,44 @@ const ROLES: &[RoleEntry] = &[
         id: "pm",
         title: "City Project Manager (PM)",
         short: "Manages delivery of the Work as the City's representative.",
-        long: "The Project Manager responsible to manage the delivery of the Work as a representative of the City. Has discretion over Conditions Preventing Inspection, scheduling, and authority during deficiency-list appeals to add or subtract items.",
+        long: "The project manager responsible to manage the delivery of the Work as a representative of the City.",
+        notes: &[
+            RoleNote {
+                body: "Has sole discretion over Conditions Preventing Inspection (weather, seasonal considerations) and coordination of a new inspection date.",
+                section: "2-1-1",
+            },
+            RoleNote {
+                body: "During a deficiency-list appeal, has the authority to add or subtract items from the inspector's list and to issue the final list.",
+                section: "2-1-4",
+            },
+            RoleNote {
+                body: "Must approve any classification of a deficiency as Third Party Damage before repair work proceeds.",
+                section: "2-3-2-1",
+            },
+        ],
     },
     RoleEntry {
         id: "fac_team",
         title: "FAC Team — Contract Close Out (Inspector)",
         short: "Observe, check, record, report.",
         long: "Ensures work is performed and improvements are constructed in accordance with the Standards and Engineering Drawings by conducting site visits, monitoring work, and providing guidance. The primary responsibility of the Contract Close Out Team is to observe, check, record and report. The inspector does not have the authority to direct or manage the contractors or the work they perform beyond the methods defined in this guideline and the Construction Contract. Consequently, they cannot be held responsible for any non-compliance or corrections that may be required.",
+        notes: &[],
     },
     RoleEntry {
         id: "contractor",
         title: "Contractor",
         short: "Constructs the improvements per design and Standards.",
-        long: "The company under contract to construct the improvements as per the design and the Design & Construction Standards. Responsible for safety on site during close-out inspections and for repairing deficiencies within Contract timelines. The Prime Contractor party is responsible for all Safety requirements for the Work as defined in the Contract.",
+        long: "The company under contract to construct the improvements as per the design and the Design & Construction Standards.",
+        notes: &[
+            RoleNote {
+                body: "The Prime Contractor party is responsible for all Safety requirements for the Work as defined in the Contract — personnel, traffic, and pedestrian safety during close-out inspections.",
+                section: "1-3",
+            },
+            RoleNote {
+                body: "Must repair deficiencies within the timelines set by the Contract and this manual (see Timings, below).",
+                section: "2-2-1",
+            },
+        ],
     },
 ];
 
@@ -56,69 +91,89 @@ struct RoleTiming {
     label: &'static str,
     event: &'static str,
     section: &'static str,
+    /// Optional clarification rendered as a small sub-line under the
+    /// event. Used to flag manual-internal conflicts so readers see the
+    /// discrepancy on the page instead of discovering it themselves.
+    note: Option<&'static str>,
 }
 const PM_TIMINGS: &[RoleTiming] = &[
     RoleTiming {
         label: "30 days",
         event: "Schedule CCC inspection after approved request",
         section: "2-1-2",
+        note: None,
     },
     RoleTiming {
         label: "30 days",
         event: "Schedule FAC inspection after approved request",
         section: "2-3-2",
+        note: None,
     },
     RoleTiming {
         label: "14 days",
         event: "Re-inspect site after appeal",
         section: "2-1-4",
+        note: None,
     },
     RoleTiming {
         label: "14 days",
         event: "Provide final deficiency list after appeal",
         section: "2-1-4",
-    },
-    RoleTiming {
-        label: "14 days",
-        event: "Issue inspection report",
-        section: "2-3-1",
+        note: None,
     },
 ];
 const CONTRACTOR_TIMINGS: &[RoleTiming] = &[
     RoleTiming {
         label: "48 hours",
-        event: "Written notice before any repair",
+        event: "Written notice before any repair (by email)",
         section: "2-1-3",
+        note: None,
     },
     RoleTiming {
         label: "30 days",
         event: "Repair warranty deficiencies",
         section: "2-2-1",
+        note: None,
     },
     RoleTiming {
         label: "24 hours",
         event: "Repair emergency deficiencies during warranty",
         section: "2-2-1",
+        note: None,
     },
     RoleTiming {
         label: "90 days",
         event: "Apply for FAC after maintenance expiry",
         section: "2-3-1",
+        note: None,
     },
     RoleTiming {
         label: "120 days",
         event: "Notice prior to warranty expiration",
         section: "2-3-2",
+        note: Some(
+            "Conflict in the manual: §2.3.1 also specifies a 90-day notice for the \
+             same event. Follow the section the Contract Documents cite; if both \
+             apply, the longer 120-day window is the safer default.",
+        ),
     },
     RoleTiming {
         label: "30 days",
         event: "Start FAC repairs after report",
         section: "2-3-2",
+        note: None,
     },
     RoleTiming {
         label: "14 days",
-        event: "Appeal CCC or FAC deficiency list",
+        event: "Appeal CCC deficiency list",
         section: "2-1-4",
+        note: None,
+    },
+    RoleTiming {
+        label: "14 days",
+        event: "Appeal FAC deficiency list",
+        section: "2-3-3",
+        note: None,
     },
 ];
 const FAC_TEAM_TIMINGS: &[RoleTiming] = &[
@@ -126,16 +181,19 @@ const FAC_TEAM_TIMINGS: &[RoleTiming] = &[
         label: "30 days",
         event: "Conduct CCC inspection after approved request",
         section: "2-1-2",
+        note: None,
     },
     RoleTiming {
         label: "30 days",
         event: "Conduct FAC inspection after approved request",
         section: "2-3-2",
+        note: None,
     },
     RoleTiming {
         label: "14 days",
         event: "Issue FAC inspection report",
         section: "2-3-1",
+        note: None,
     },
 ];
 
@@ -241,9 +299,18 @@ fn render_one(
                             p.role-cite {
                                 "Source: "
                                 a href="../manual.html#sec-1-2" { "§1.2 Roles & Responsibilities (Table 1)" }
-                                @if role.id == "contractor" {
-                                    " · "
-                                    a href="../manual.html#sec-1-3" { "§1.3 Safety" }
+                            }
+                            @if !role.notes.is_empty() {
+                                h3.role-notes-heading { "Also assigned to this role elsewhere in the manual" }
+                                ul.role-notes {
+                                    @for n in role.notes {
+                                        li.role-note {
+                                            span.role-note-body { (n.body) }
+                                            a.role-note-section href=(format!("../manual.html#sec-{}", n.section)) {
+                                                "§" (n.section.replace('-', "."))
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -283,7 +350,12 @@ fn render_one(
                                     @for t in timings {
                                         li.role-timing-row {
                                             span.role-timing-label { (t.label) }
-                                            span.role-timing-event { (t.event) }
+                                            span.role-timing-event {
+                                                (t.event)
+                                                @if let Some(note) = t.note {
+                                                    span.role-timing-note { (note) }
+                                                }
+                                            }
                                             a.role-timing-section href=(format!("../manual.html#sec-{}", t.section)) {
                                                 "§" (t.section.replace('-', "."))
                                             }

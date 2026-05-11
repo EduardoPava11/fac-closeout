@@ -8,8 +8,6 @@
 use maud::{html, Markup, PreEscaped, DOCTYPE};
 use std::fs;
 
-use crate::page::ROLE_PILL_SCRIPT;
-
 const CSS: &str = crate::assets::STYLESHEET;
 
 pub struct SectionPage {
@@ -36,18 +34,7 @@ pub fn write_all(out_dir: &str, pages: &[SectionPage], theme: &str) -> anyhow::R
 }
 
 fn render(p: &SectionPage, theme: &str) -> Markup {
-    let is_process = p.slug == "process";
     let body_inner = html! {
-        // Role-pill filter sits below the v2 nav (process page only).
-        @if is_process {
-            div.role-pills.role-pills-top {
-                span.role-pills-label { "View as:" }
-                button.role-pill.is-active data-role="all" type="button" { "All" }
-                button.role-pill data-role="pm" type="button" { "Project Manager" }
-                button.role-pill data-role="contractor" type="button" { "Contractor" }
-                button.role-pill data-role="fac_team" type="button" { "FAC Team" }
-            }
-        }
         main id="main" class="section-main" {
             div.section-page-intro {
                 h1.section-page-heading { (p.heading) }
@@ -88,15 +75,6 @@ fn render(p: &SectionPage, theme: &str) -> Markup {
                                     div.brand-title { (p.heading) }
                                 }
                             }
-                            @if is_process {
-                                div.role-pills.role-pills-top {
-                                    span.role-pills-label { "View as:" }
-                                    button.role-pill.is-active data-role="all" type="button" { "All" }
-                                    button.role-pill data-role="pm" type="button" { "Project Manager" }
-                                    button.role-pill data-role="contractor" type="button" { "Contractor" }
-                                    button.role-pill data-role="fac_team" type="button" { "FAC Team" }
-                                }
-                            }
                             div.topbar-actions {
                                 a.btn-link href="manual.html" { "Full manual" }
                                 a.btn-link href="closeout_manual_2023.pdf" target="_blank" rel="noopener" { "PDF ↗" }
@@ -123,10 +101,6 @@ fn render(p: &SectionPage, theme: &str) -> Markup {
                             }
                         }
                     }
-                }
-                // Wire the pill click handlers only on /process.html.
-                @if is_process {
-                    script { (PreEscaped(ROLE_PILL_SCRIPT)) }
                 }
             }
         }

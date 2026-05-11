@@ -99,10 +99,14 @@ where
 }
 
 fn render_pill(label: &str, body: &str, ref_section: &str) -> Markup {
+    // Anchors target the full manual page. Quick-ref rails live on
+    // process.html / standards.html / procedures.html — never on
+    // manual.html itself — so a bare `#sec-X-X` fragment would dead-end
+    // on the same page.
     let anchor = if ref_section.is_empty() {
         String::new()
     } else {
-        format!("#sec-{}", ref_section.replace('.', "-"))
+        format!("manual.html#sec-{}", ref_section.replace('.', "-"))
     };
     html! {
         @if anchor.is_empty() {

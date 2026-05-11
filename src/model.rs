@@ -178,6 +178,12 @@ impl Model {
 
     /// section_anchor ("sec-2-3-2") -> Vec<step_id> citing it (scope != "process").
     /// Order: by step declaration order in the TOML.
+    ///
+    /// Surfaced through the WASM islands DTO (`SiteData.section_to_steps`)
+    /// for `islands/src/detail.rs`. Not called from the server crate after
+    /// the cited-by chip injection was removed, so dead-code is allowed
+    /// here even though the DTO field downstream remains live.
+    #[allow(dead_code)]
     pub fn section_to_steps(&self) -> BTreeMap<String, Vec<String>> {
         let mut map: BTreeMap<String, Vec<String>> = BTreeMap::new();
         for r in &self.manual_ref {

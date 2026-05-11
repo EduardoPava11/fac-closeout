@@ -33,7 +33,7 @@ const VOCABULARY: &[GlossaryEntry] = &[
     GlossaryEntry {
         term: "Construction Completion Certificate",
         abbr: Some("CCC"),
-        short: "City's formal recognition that an improvement is operational, functional, and safe. Issuance starts the warranty period.",
+        short: "City's formal recognition that an Infrastructure Improvement has been constructed in accordance with the Construction Contract and is operational, functional, and safe.",
         section: "1-1",
     },
     GlossaryEntry {
@@ -57,7 +57,7 @@ const VOCABULARY: &[GlossaryEntry] = &[
     GlossaryEntry {
         term: "Warranty Period",
         abbr: Some("Maintenance Period"),
-        short: "The period the Contractor must maintain the improvement per the Construction Contract. Begins at CCC issuance.",
+        short: "The period during which the Contractor must maintain the Infrastructure Improvement in accordance with the Construction Contract. See §2.2 for when the period begins.",
         section: "1-1",
     },
     GlossaryEntry {
@@ -99,13 +99,13 @@ const ROLES: &[Role] = &[
         name: "City of Edmonton Contract Close Out Team (Inspector)",
         role_class: "fac_team",
         short: "Observe, check, record, report.",
-        long: "Ensures work is performed and improvements are constructed in accordance with the Standards and Engineering Drawings. The inspector does not have authority to direct or manage contractors or work beyond the methods defined in this guideline and the Construction Contract.",
+        long: "Ensures work is performed and improvements are constructed in accordance with the Standards and Engineering Drawings by conducting site visits, monitoring work, and providing guidance. The primary responsibility of the Contract Close Out Team is to observe, check, record and report. The inspector does not have authority to direct or manage contractors or the work they perform beyond the methods defined in this guideline and the Construction Contract.",
     },
     Role {
         name: "City Project Manager (PM)",
         role_class: "pm",
         short: "Manages delivery of the Work as the City's representative.",
-        long: "Has discretion over Conditions Preventing Inspection, scheduling, and authority during deficiency-list appeals to add or subtract items.",
+        long: "The project manager responsible to manage the delivery of the Work as a representative of the City.",
     },
     Role {
         name: "Consultant",
@@ -117,7 +117,7 @@ const ROLES: &[Role] = &[
         name: "Contractor",
         role_class: "contractor",
         short: "Constructs the improvements per design and Standards.",
-        long: "The company under contract to construct the improvements as per the design and the Design & Construction Standards. Responsible for safety on site during close-out inspections, and for repairing deficiencies within Contract timelines.",
+        long: "The company under contract to construct the improvements as per the design and the Design & Construction Standards.",
     },
     Role {
         name: "Third Party Stakeholders",
@@ -146,7 +146,7 @@ const ASSETS: &[AssetCategory] = &[
     AssetCategory { name: "Asphalt Repair",   section: "3-5",  icon: "▤", summary: "General repair requirements · road repair · trail/alley repair (rectangular cuts ≥ 1.2 m wide)" },
     AssetCategory { name: "Street Light",     section: "3-6",  icon: "💡", summary: "Pole base · luminaire poles · luminaries · powdercoat damage thresholds (> 700 mm² toonie)" },
     AssetCategory { name: "EPCOR Drainage",   section: "3-7",  icon: "💧", summary: "Manhole frame elevation (≤ 6 mm from road) · unacceptable practices for drainage infrastructure" },
-    AssetCategory { name: "Landscaping",      section: "3-8",  icon: "🌿", summary: "Formal landscaping FAC inspection · topsoil depth · sod establishment" },
+    AssetCategory { name: "Landscaping",      section: "3-8",  icon: "🌿", summary: "Formal FAC inspection procedure per City Design & Construction Standards Volume 5 — Consultant marks up plans, 14-day re-inspection window" },
     AssetCategory { name: "Forestry",         section: "3-9",  icon: "🌳", summary: "Public Tree Permit required for any work within 5 m of a boulevard tree (or 10 m of natural stand)" },
     AssetCategory { name: "Bridges",          section: "3-10", icon: "🌉", summary: "Bridge structure inspection requirements (CCC/FAC)" },
     AssetCategory { name: "EPCOR Water",      section: "3-11", icon: "🚰", summary: "Water infrastructure inspection requirements (CCC/FAC)" },
@@ -169,7 +169,7 @@ const PROCEDURES: &[ProcedureCard] = &[
     ProcedureCard {
         title: "General repair requirements",
         section: "3-2",
-        body: "An umbrella rule that applies to every deficiency repair — CCC, warranty, and FAC. Required: OSCAM Permit one week prior, written notice 48 hours before work, notice to occupants 48 hours before parking/driveway impact, debris cleanup within 24 hours of completion, and full compliance with COE Complete Streets Construction Specifications including material testing.",
+        body: "An umbrella rule that applies to every deficiency repair — CCC, warranty, and FAC. Required: OSCAM Permit one week prior, written notice 48 hours before work by means of an email, notice to occupants 48 hours before parking/driveway impact, debris cleanup within 24 hours of completion, and full compliance with COE Complete Streets Construction Specifications including material testing.",
     },
     ProcedureCard {
         title: "CCC Appeal Process",
@@ -409,6 +409,11 @@ pub fn render_standards(thresholds_html: &str) -> Markup {
                         div.asset-card-summary { (a.summary) }
                     }
                 }
+            }
+            p.lp-section-aside {
+                "See also: "
+                a.lp-section-link href="deficiencies.html" { "Deficiency photo library →" }
+                " — 47 field examples filterable by material and severity."
             }
             div.standards-thresholds {
                 (PreEscaped(thresholds_html))
