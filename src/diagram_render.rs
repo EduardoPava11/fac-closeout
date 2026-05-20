@@ -1,29 +1,35 @@
 //! Render the FAC General Process diagram from scratch in our own visual
-//! brand. Takes the position-resolved `DrawioGraph` from `diagram_layout` and
-//! emits a complete `<svg>` body via Maud — no drawio output reaches the
-//! browser.
+//! brand using **layout coordinates and edge polylines** computed by the
+//! `diagram_layout_engine` (which wraps `layout-rs` for graph layout).
 //!
-//! Visual brand: City of Edmonton. Three role colours (Edmonton Blue / Green /
-//! Amber) drive swimlane headers and per-step left borders. Clean white step
-//! cards with rounded corners, soft shadows, and large hover targets. Edges
-//! are orthogonal connectors with arrowheads in slate gray; on hover they
-//! thicken and brighten.
+//! Previously this module did its own naive orthogonal routing
+//! (`orthogonal_path`) that couldn't see other edges, producing visible
+//! stroke overlap when multiple edges converged on the same target. The
+//! routing now comes from a real layered-graph algorithm; this module
+//! only emits the SVG.
+//!
+//! Visual brand: City of Edmonton. Three role colours (Edmonton Blue /
+//! Green / Amber) drive per-step left borders. Clean white step cards
+//! with rounded corners, soft shadows, and large hover targets. Edges
+//! are orthogonal polylines (multi-segment paths) with arrowheads in
+//! slate gray; on hover they thicken and brighten.
 //!
 //! Every visible element is wrapped in an `<a>`:
 //!   - Step `<g class="fac-cell">`   → `manual.html#{primary_section_anchor}`
 //!   - Edge `<g class="fac-edge">`   → `manual.html#{target_step_anchor}`
-//!   - Branch label                  → `manual.html#{target_step_anchor}`
-//!   - Swimlane                       → `role/{role_id}.html`
+//!   - Branch label                  → inside the edge link, same href
 //!
-//! The SVG is illustrative — the authoritative content lives in
-//! `manual.html`. Each clickable element jumps the reader into the
-//! relevant manual section rather than into a per-step scaffold page.
+//! Swimlane backgrounds were dropped in this revision — `layout-rs`'s
+//! dot-style layout doesn't preserve drawio's lane columns and fighting
+//! the algorithm with hand-snapped x-coordinates re-introduced the
+//! overlap class it was meant to solve. Role information is preserved
+//! per step via the coloured left-border accent.
 
 use std::collections::HashMap;
 
 use maud::{html, Markup, PreEscaped};
 
-use crate::diagram_layout::{Box2D, DrawioGraph, Edge, Lane, Step};
+use crate::diagram_layout_engine::{LaidOutEdge, LaidOutStep, LayoutResult};
 use crate::model::{section_anchor, Model, StepKind};
 
 pub struct RenderedDiagram {
@@ -35,19 +41,15 @@ pub struct RenderedDiagram {
     pub lanes: usize,
 }
 
-const LANE_HEADER_W: f64 = 36.0; // width of the coloured lane title bar
 const STEP_CORNER: f64 = 8.0; // px corner radius
 const STEP_BORDER: f64 = 4.0; // role-coloured left border thickness
 
-pub fn render(graph: &DrawioGraph, model: &Model) -> RenderedDiagram {
-    // Build a step lookup so edges can locate source/target geometry.
-    let step_by_id: HashMap<&str, &Step> = graph.steps.iter().map(|s| (s.id.as_str(), s)).collect();
-
+pub fn render(layout: &LayoutResult, model: &Model) -> RenderedDiagram {
     // Each step's primary manual anchor — the first manual_ref's section
     // joined from the model's separate manual_ref table. Steps without any
     // ref fall back to manual.html (top of the manual).
     let step_sections = model.step_to_sections();
-    let step_to_href: HashMap<&str, String> = graph
+    let step_to_href: HashMap<&str, String> = layout
         .steps
         .iter()
         .map(|s| {
@@ -60,8 +62,14 @@ pub fn render(graph: &DrawioGraph, model: &Model) -> RenderedDiagram {
         })
         .collect();
 
-    let vb = graph.viewbox;
-    let viewbox = format!("{} {} {} {}", vb.x, vb.y, vb.w, vb.h);
+    let (vbx, vby, vbw, vbh) = layout.viewbox;
+    let viewbox = format!("{vbx} {vby} {vbw} {vbh}");
+
+    let branch_label_count = layout
+        .edges
+        .iter()
+        .filter(|e| !e.condition.is_empty())
+        .count();
 
     let svg = html! {
         svg.fac-svg
@@ -110,77 +118,33 @@ pub fn render(graph: &DrawioGraph, model: &Model) -> RenderedDiagram {
 
             // Diagram background — clean white with subtle dot grid.
             rect.fac-bg
-                x=(vb.x) y=(vb.y) width=(vb.w) height=(vb.h)
+                x=(vbx) y=(vby) width=(vbw) height=(vbh)
                 fill="#FFFFFF" {}
             rect.fac-bg-grid
-                x=(vb.x) y=(vb.y) width=(vb.w) height=(vb.h)
+                x=(vbx) y=(vby) width=(vbw) height=(vbh)
                 fill="url(#fac-grid)" {}
 
-            // Swimlanes — each is a clickable region linking to /role/{id}.html.
-            // Order them so they paint underneath everything else.
-            @for lane in &graph.lanes {
-                (render_lane(lane))
+            // Edges first (lower z-index), then steps (top).
+            @for edge in &layout.edges {
+                (render_edge(edge, &step_to_href))
             }
 
-            // Edges first (lower z-index), then steps (top), then branch labels.
-            @for edge in &graph.edges {
-                @if let (Some(src), Some(tgt)) = (step_by_id.get(edge.source.as_str()).copied(), step_by_id.get(edge.target.as_str()).copied()) {
-                    (render_edge(edge, src, tgt, &step_to_href))
-                }
-            }
-
-            @for step in &graph.steps {
+            @for step in &layout.steps {
                 (render_step(step, &step_to_href))
             }
-
-            // Branch labels (YES/NO) are now drawn inline on each edge by
-            // render_edge — see graph.branch_labels intentionally unused.
         }
     };
 
     RenderedDiagram {
         svg,
-        steps: graph.steps.len(),
-        edges: graph.edges.len(),
-        branch_labels: graph.branch_labels.len(),
-        lanes: graph.lanes.len(),
+        steps: layout.steps.len(),
+        edges: layout.edges.len(),
+        branch_labels: branch_label_count,
+        lanes: 0, // Lanes are no longer rendered; layout-rs doesn't preserve them.
     }
 }
 
-fn render_lane(lane: &Lane) -> Markup {
-    let role_class = format!("role-{}", lane.id);
-    let href = format!("role/{}.html", lane.id);
-    let b = lane.bounds;
-    // Header bar runs vertically along the left edge of the lane (drawio's
-    // swimlanes are "horizontal=0" — title rotates 90°).
-    let header_w = LANE_HEADER_W;
-    let title_y = b.cy();
-    html! {
-        a.fac-lane-link href=(href) target="_top" {
-            g.fac-lane.(role_class) data-role=(lane.id) {
-                // Lane background (faint role-colour wash).
-                rect.fac-lane-bg
-                    x=(b.x) y=(b.y) width=(b.w) height=(b.h)
-                    rx="4" ry="4" {}
-                // Vertical header bar with role label.
-                rect.fac-lane-header
-                    x=(b.x) y=(b.y) width=(header_w) height=(b.h)
-                    rx="4" ry="4" {}
-                text.fac-lane-title
-                    x=(b.x + header_w / 2.0)
-                    y=(title_y)
-                    transform=(format!("rotate(-90 {} {})", b.x + header_w / 2.0, title_y))
-                    text-anchor="middle"
-                    dominant-baseline="middle"
-                {
-                    (lane.title.to_uppercase())
-                }
-            }
-        }
-    }
-}
-
-fn render_step(step: &Step, step_to_href: &HashMap<&str, String>) -> Markup {
+fn render_step(step: &LaidOutStep, step_to_href: &HashMap<&str, String>) -> Markup {
     let role_class = format!("role-{}", step.role);
     let kind_class = match step.kind {
         StepKind::Action => "kind-action",
@@ -191,12 +155,13 @@ fn render_step(step: &Step, step_to_href: &HashMap<&str, String>) -> Markup {
         .get(step.id.as_str())
         .cloned()
         .unwrap_or_else(|| "manual.html".to_string());
-    let b = step.bounds;
 
-    let label_lines = wrap_label(&step.label, b.w - 14.0);
+    let label_lines = wrap_label(&step.label, step.w - 14.0);
     let line_height = 13.5;
     let total_h = (label_lines.len() as f64) * line_height;
-    let first_y = b.cy() - total_h / 2.0 + line_height * 0.75;
+    let cx = step.x + step.w / 2.0;
+    let cy = step.y + step.h / 2.0;
+    let first_y = cy - total_h / 2.0 + line_height * 0.75;
 
     html! {
         a.fac-cell-link href=(href) target="_top" {
@@ -204,23 +169,22 @@ fn render_step(step: &Step, step_to_href: &HashMap<&str, String>) -> Markup {
                 data-step=(step.id)
                 data-role=(step.role)
             {
-                // Soft drop shadow: rendered as a slightly offset second rect
-                // (avoids depending on filter support and keeps zoom crisp).
+                // Soft drop shadow: rendered as a slightly offset second rect.
                 rect.fac-cell-shadow
-                    x=(b.x + 1.0) y=(b.y + 2.0)
-                    width=(b.w) height=(b.h)
+                    x=(step.x + 1.0) y=(step.y + 2.0)
+                    width=(step.w) height=(step.h)
                     rx=(STEP_CORNER) ry=(STEP_CORNER) {}
                 // White card with subtle outer stroke.
                 rect.fac-cell-card
-                    x=(b.x) y=(b.y) width=(b.w) height=(b.h)
+                    x=(step.x) y=(step.y) width=(step.w) height=(step.h)
                     rx=(STEP_CORNER) ry=(STEP_CORNER) {}
                 // Role-coloured left border accent.
                 rect.fac-cell-accent
-                    x=(b.x) y=(b.y) width=(STEP_BORDER) height=(b.h)
+                    x=(step.x) y=(step.y) width=(STEP_BORDER) height=(step.h)
                     rx=(STEP_BORDER / 2.0) ry=(STEP_BORDER / 2.0) {}
                 // Step label (multi-line, centered).
                 text.fac-cell-label
-                    x=(b.cx())
+                    x=(cx)
                     y=(first_y)
                     text-anchor="middle"
                 {
@@ -228,7 +192,7 @@ fn render_step(step: &Step, step_to_href: &HashMap<&str, String>) -> Markup {
                         @if i == 0 {
                             (line)
                         } @else {
-                            tspan x=(b.cx()) dy=(line_height) { (line) }
+                            tspan x=(cx) dy=(line_height) { (line) }
                         }
                     }
                 }
@@ -237,17 +201,12 @@ fn render_step(step: &Step, step_to_href: &HashMap<&str, String>) -> Markup {
     }
 }
 
-fn render_edge(
-    edge: &Edge,
-    src: &Step,
-    tgt: &Step,
-    step_to_href: &HashMap<&str, String>,
-) -> Markup {
-    let path = orthogonal_path(src.bounds, tgt.bounds);
+fn render_edge(edge: &LaidOutEdge, step_to_href: &HashMap<&str, String>) -> Markup {
     let href = step_to_href
         .get(edge.target.as_str())
         .cloned()
         .unwrap_or_else(|| "manual.html".to_string());
+
     let cond_lower = edge.condition.to_lowercase();
     let cond_class = if cond_lower.is_empty() {
         String::new()
@@ -255,8 +214,6 @@ fn render_edge(
         format!("cond-{cond_lower}")
     };
 
-    // Condition badge (YES / NO / etc) placed on the edge midpoint so the
-    // label is *part of* the arrow rather than a floating pill in the gutter.
     let cond_text = edge.condition.to_uppercase();
     let badge_class = match cond_text.as_str() {
         "YES" => "branch-yes",
@@ -264,38 +221,60 @@ fn render_edge(
         "" => "",
         _ => "branch-other",
     };
-    let mid_x = (src.bounds.cx() + tgt.bounds.cx()) / 2.0;
-    let mid_y = (src.bounds.cy() + tgt.bounds.cy()) / 2.0;
-    let pill_w = 30.0_f64;
-    let pill_h = 18.0_f64;
+
+    let pill_w = 34.0_f64;
+    let pill_h = 20.0_f64;
+    let full_path = polyline_to_path(&edge.polyline);
+
+    // For labeled edges: find the longest straight segment of the
+    // polyline and place the pill on its midpoint, then split the
+    // polyline into two sub-paths bracketing the pill.
+    let split = if cond_text.is_empty() {
+        None
+    } else {
+        polyline_label_anchor(&edge.polyline).and_then(|anchor| {
+            polyline_split(&edge.polyline, &anchor, pill_w, pill_h, 3.0)
+                .map(|(pre, post)| (pre, post, anchor))
+        })
+    };
+
+    let label_anchor = split.as_ref().map(|(_, _, a)| (a.x, a.y));
 
     html! {
         a.fac-edge-link
             href=(href)
             target="_top"
-            aria-label=(format!("Transition: {} → {}", src.label, tgt.label))
+            aria-label=(format!("Transition to {}", edge.target))
         {
             g.fac-edge.(cond_class)
                 data-edge-source=(edge.source)
                 data-edge-target=(edge.target)
             {
                 // Wider transparent path = forgiving click target.
-                path.fac-edge-hit d=(path) {}
-                // Visible stroke.
-                path.fac-edge-stroke
-                    d=(path)
-                    marker-end="url(#fac-arrow)" {}
-                @if !cond_text.is_empty() {
+                path.fac-edge-hit d=(full_path) {}
+
+                @if let Some((pre_d, post_d, _)) = &split {
+                    path.fac-edge-stroke.fac-edge-stroke-pre d=(pre_d) {}
+                    path.fac-edge-stroke.fac-edge-stroke-post
+                        d=(post_d)
+                        marker-end="url(#fac-arrow)" {}
+                } @else {
+                    path.fac-edge-stroke
+                        d=(full_path)
+                        marker-end="url(#fac-arrow)" {}
+                }
+
+                @if let Some((lx, ly)) = label_anchor {
                     g.fac-branch-label.(badge_class) {
                         rect.fac-branch-pill
-                            x=(mid_x - pill_w / 2.0)
-                            y=(mid_y - pill_h / 2.0)
+                            x=(lx - pill_w / 2.0)
+                            y=(ly - pill_h / 2.0)
                             width=(pill_w)
                             height=(pill_h)
-                            rx="9" ry="9" {}
+                            rx="10" ry="10" {}
                         text.fac-branch-text
-                            x=(mid_x)
-                            y=(mid_y)
+                            x=(lx)
+                            y=(ly)
                             text-anchor="middle"
                             dominant-baseline="middle"
                         {
@@ -308,69 +287,136 @@ fn render_edge(
     }
 }
 
-/// Compute an orthogonal connector path between two step boxes. Picks an
-/// exit/enter side per box based on relative position, then draws an L- or
-/// Z-shaped path.
-fn orthogonal_path(src: Box2D, tgt: Box2D) -> String {
-    // Determine connection points.
-    let (sx, sy, tx, ty);
-    let dx = tgt.cx() - src.cx();
-    let dy = tgt.cy() - src.cy();
+// ─── Polyline utilities ────────────────────────────────────────────────
 
-    if dy.abs() > dx.abs() {
-        // Mostly vertical — connect bottom→top or top→bottom.
-        if dy > 0.0 {
-            sx = src.cx();
-            sy = src.bottom();
-            tx = tgt.cx();
-            ty = tgt.y;
-        } else {
-            sx = src.cx();
-            sy = src.y;
-            tx = tgt.cx();
-            ty = tgt.bottom();
-        }
-    } else {
-        // Mostly horizontal — connect right→left or left→right.
-        if dx > 0.0 {
-            sx = src.right();
-            sy = src.cy();
-            tx = tgt.x;
-            ty = tgt.cy();
-        } else {
-            sx = src.x;
-            sy = src.cy();
-            tx = tgt.right();
-            ty = tgt.cy();
-        }
-    }
-
-    // Z-shape: midpoint elbow.
-    if (sy - ty).abs() < 0.5 {
-        // Same row — straight horizontal line.
-        return format!("M {sx:.1} {sy:.1} L {tx:.1} {ty:.1}");
-    }
-    if (sx - tx).abs() < 0.5 {
-        // Same column — straight vertical.
-        return format!("M {sx:.1} {sy:.1} L {tx:.1} {ty:.1}");
-    }
-    if dy.abs() > dx.abs() {
-        // Vertical-dominant: elbow at midpoint of vertical span. mid_x = sx,
-        // so the path is (sx,sy) → (sx,mid_y) → (tx,mid_y) → (tx,ty).
-        let mid_y = (sy + ty) / 2.0;
-        format!("M {sx:.1} {sy:.1} L {sx:.1} {mid_y:.1} L {tx:.1} {mid_y:.1} L {tx:.1} {ty:.1}")
-    } else {
-        // Horizontal-dominant: elbow at midpoint of horizontal span. mid_y = sy,
-        // so the path is (sx,sy) → (mid_x,sy) → (mid_x,ty) → (tx,ty).
-        let mid_x = (sx + tx) / 2.0;
-        format!("M {sx:.1} {sy:.1} L {mid_x:.1} {sy:.1} L {mid_x:.1} {ty:.1} L {tx:.1} {ty:.1}")
-    }
+/// Anchor information for a label on a polyline: position + which
+/// segment the label is on + whether that segment is horizontal.
+#[derive(Clone, Copy, Debug)]
+struct PolylineAnchor {
+    x: f64,
+    y: f64,
+    /// Index `i` such that segment `polyline[i] → polyline[i+1]` hosts
+    /// the label.
+    segment: usize,
+    /// True if the host segment runs horizontally (dy < dx); used by
+    /// `polyline_split` to decide pill orientation.
+    horizontal: bool,
 }
 
-/// Two-line greedy word wrap. Returns up to N lines so labels fit inside the
-/// step's box width without overflowing horizontally.
+/// Convert a polyline (sequence of waypoints) into an SVG `d` attribute.
+fn polyline_to_path(points: &[(f64, f64)]) -> String {
+    let mut out = String::new();
+    for (i, (x, y)) in points.iter().enumerate() {
+        if i == 0 {
+            out.push_str(&format!("M {x:.1} {y:.1}"));
+        } else {
+            out.push_str(&format!(" L {x:.1} {y:.1}"));
+        }
+    }
+    out
+}
+
+/// Walk the polyline, find the longest segment, and return its midpoint
+/// + which segment + axis orientation. Returns `None` if the polyline
+///   has fewer than two points (no segments).
+fn polyline_label_anchor(points: &[(f64, f64)]) -> Option<PolylineAnchor> {
+    if points.len() < 2 {
+        return None;
+    }
+    let mut best_idx = 0usize;
+    let mut best_len = -1.0_f64;
+    for i in 0..points.len() - 1 {
+        let (x1, y1) = points[i];
+        let (x2, y2) = points[i + 1];
+        let dx = x2 - x1;
+        let dy = y2 - y1;
+        let len = (dx * dx + dy * dy).sqrt();
+        if len > best_len {
+            best_len = len;
+            best_idx = i;
+        }
+    }
+    let (x1, y1) = points[best_idx];
+    let (x2, y2) = points[best_idx + 1];
+    let dx = x2 - x1;
+    let dy = y2 - y1;
+    Some(PolylineAnchor {
+        x: (x1 + x2) / 2.0,
+        y: (y1 + y2) / 2.0,
+        segment: best_idx,
+        horizontal: dx.abs() >= dy.abs(),
+    })
+}
+
+/// Split the polyline into two sub-paths bracketing the pill placed at
+/// `anchor`. The pill occupies `pill_w × pill_h` centred on the anchor;
+/// `gap` is the visual breathing room between stroke endpoint and pill
+/// border on each side.
+///
+/// Returns `None` when the host segment is shorter than `pill_size +
+/// 2·gap + 2` (defensive — falls back to a single uninterrupted
+/// stroke).
+fn polyline_split(
+    points: &[(f64, f64)],
+    anchor: &PolylineAnchor,
+    pill_w: f64,
+    pill_h: f64,
+    gap: f64,
+) -> Option<(String, String)> {
+    if points.len() < 2 || anchor.segment >= points.len() - 1 {
+        return None;
+    }
+    let i = anchor.segment;
+    let (x1, y1) = points[i];
+    let (x2, y2) = points[i + 1];
+    let dx = x2 - x1;
+    let dy = y2 - y1;
+
+    // Pick the relevant pill dimension along the segment direction.
+    let pill_along = if anchor.horizontal { pill_w } else { pill_h };
+    let min_seg = pill_along + 2.0 * gap + 2.0;
+    let seg_len = (dx * dx + dy * dy).sqrt();
+    if seg_len < min_seg {
+        return None;
+    }
+
+    // Unit direction along the segment.
+    let ux = dx / seg_len;
+    let uy = dy / seg_len;
+    let half = pill_along / 2.0 + gap;
+    let mid_x = (x1 + x2) / 2.0;
+    let mid_y = (y1 + y2) / 2.0;
+    let near_x = mid_x - ux * half;
+    let near_y = mid_y - uy * half;
+    let far_x = mid_x + ux * half;
+    let far_y = mid_y + uy * half;
+
+    // Pre-path: points[0..=i] then to the near endpoint of the pill gap.
+    let mut pre = String::new();
+    for (j, (x, y)) in points.iter().enumerate().take(i + 1) {
+        if j == 0 {
+            pre.push_str(&format!("M {x:.1} {y:.1}"));
+        } else {
+            pre.push_str(&format!(" L {x:.1} {y:.1}"));
+        }
+    }
+    pre.push_str(&format!(" L {near_x:.1} {near_y:.1}"));
+
+    // Post-path: from the far endpoint of the pill gap through points[i+1..].
+    let mut post = format!("M {far_x:.1} {far_y:.1}");
+    for (x, y) in points.iter().skip(i + 1) {
+        post.push_str(&format!(" L {x:.1} {y:.1}"));
+    }
+
+    Some((pre, post))
+}
+
+// ─── Step-label wrapping ───────────────────────────────────────────────
+
+/// Two-line greedy word wrap. Returns up to N lines so labels fit inside
+/// the step's box width without overflowing horizontally.
 fn wrap_label(s: &str, max_chars_px: f64) -> Vec<String> {
-    // Approximate: 6 px per character at our 11px font weight 600.
+    // Approximate: 5.5 px per character at our 11px font weight 600.
     let max_chars = ((max_chars_px / 5.5).floor() as usize).max(8);
     let words: Vec<&str> = s.split_whitespace().collect();
     let mut lines: Vec<String> = Vec::new();
@@ -398,22 +444,12 @@ fn wrap_label(s: &str, max_chars_px: f64) -> Vec<String> {
     lines
 }
 
+// ─── SVG-internal style block ──────────────────────────────────────────
+
 const SVG_STYLE: &str = r#"
 .fac-svg { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 .fac-svg a { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .fac-svg a:focus { outline: none; }
-
-/* ── Lanes ───────────────────────────────────────────────────────────── */
-.fac-lane-bg { fill: #FFFFFF; stroke: #E2E8F0; stroke-width: 1; }
-.fac-lane.role-pm         .fac-lane-bg { fill: #F4F8FC; }
-.fac-lane.role-fac_team   .fac-lane-bg { fill: #F2FAF5; }
-.fac-lane.role-contractor .fac-lane-bg { fill: #FEFAF1; }
-.fac-lane.role-pm         .fac-lane-header { fill: #0768B1; }
-.fac-lane.role-fac_team   .fac-lane-header { fill: #00853F; }
-.fac-lane.role-contractor .fac-lane-header { fill: #D97706; }
-.fac-lane-title { fill: #FFFFFF; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; pointer-events: none; }
-.fac-lane-link:hover .fac-lane-bg { fill: rgba(7, 104, 177, 0.04); }
-.fac-lane-link:hover .fac-lane-header { filter: brightness(1.1); }
 
 /* ── Steps ───────────────────────────────────────────────────────────── */
 .fac-cell-shadow { fill: rgba(15, 23, 42, 0.08); }
@@ -427,22 +463,30 @@ const SVG_STYLE: &str = r#"
 .fac-cell-link { transition: filter 140ms ease; }
 .fac-cell-link:hover .fac-cell-card { stroke: #0768B1; stroke-width: 1.5; }
 .fac-cell-link:hover .fac-cell-shadow { fill: rgba(7, 104, 177, 0.22); }
-.fac-cell-link:focus-visible .fac-cell-card { stroke: #0768B1; stroke-width: 2; }
 
 /* ── Edges ───────────────────────────────────────────────────────────── */
 .fac-edge-stroke { fill: none; stroke: #475569; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
 .fac-edge-hit    { fill: none; stroke: rgba(0,0,0,0); stroke-width: 14; }
 .fac-edge.cond-yes .fac-edge-stroke { stroke: #00853F; }
 .fac-edge.cond-no  .fac-edge-stroke { stroke: #B91C1C; }
-.fac-edge-link:hover .fac-edge-stroke { stroke: #0768B1; stroke-width: 2.4; }
+.fac-edge-link:hover .fac-edge-stroke { stroke: #0768B1; stroke-width: 2; }
 .fac-edge-link:hover .fac-edge-stroke[marker-end] { marker-end: url(#fac-arrow-hover); }
 
-/* ── Branch labels (Yes / No pills) ─────────────────────────────────── */
-.fac-branch-pill { fill: #FFFFFF; stroke: #475569; stroke-width: 1; }
-.fac-branch-label.branch-yes .fac-branch-pill { stroke: #00853F; }
-.fac-branch-label.branch-no  .fac-branch-pill { stroke: #B91C1C; }
-.fac-branch-text { font-size: 9.5px; font-weight: 700; letter-spacing: 0.6px; fill: #0F172A; pointer-events: none; }
+/* Branch pill (YES/NO) sits on the longest straight segment of the
+   polyline. The stroke is split into pre/post sub-paths bracketing the
+   pill, so no rendered stroke crosses the pill body — anti-aliasing
+   artifacts impossible. */
+.fac-branch-pill {
+    fill: #FFFFFF;
+    stroke: #475569;
+    stroke-width: 1.5;
+}
+.fac-branch-label.branch-yes .fac-branch-pill { stroke: #00853F; stroke-width: 1.75; }
+.fac-branch-label.branch-no  .fac-branch-pill { stroke: #B91C1C; stroke-width: 1.75; }
+.fac-branch-text { font-size: 10.5px; font-weight: 700; letter-spacing: 0.8px; fill: #0F172A; pointer-events: none; }
 .fac-branch-label.branch-yes .fac-branch-text { fill: #00853F; }
 .fac-branch-label.branch-no  .fac-branch-text { fill: #B91C1C; }
-.fac-branch-link:hover .fac-branch-pill { stroke-width: 2; }
+
+/* ── Background ──────────────────────────────────────────────────────── */
+.fac-bg-grid { opacity: 0.6; }
 "#;

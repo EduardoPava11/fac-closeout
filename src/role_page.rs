@@ -15,9 +15,9 @@
 //!     §2.3.1 / §2.3.2 disagreement).
 //!
 //! Entry points into these pages:
-//!   * the Roles card on `roles.html` (one tile per role),
 //!   * the SVG swimlane bars on `process.html` (one click per lane),
-//!   * the global nav "Roles" item.
+//!   * the §1.2 roles table inside `manual.html` (cells link to these
+//!     pages where a role page exists).
 
 use maud::{html, Markup, PreEscaped, DOCTYPE};
 use std::collections::BTreeMap;

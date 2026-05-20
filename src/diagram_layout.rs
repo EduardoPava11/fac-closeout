@@ -39,7 +39,12 @@ impl Box2D {
     }
 }
 
+/// Drawio's authored viewBox. Retained for topology-debug logs only —
+/// the rendered diagram now uses `LayoutResult.viewbox` from
+/// `diagram_layout_engine`, which computes a tight box around the
+/// `layout-rs`-generated geometry.
 #[derive(Clone, Copy, Debug)]
+#[allow(dead_code)]
 pub struct ViewBox {
     pub x: f64,
     pub y: f64,
@@ -47,9 +52,13 @@ pub struct ViewBox {
     pub h: f64,
 }
 
+/// Drawio swimlane. `title` is preserved from the source for future
+/// re-use (e.g. when we add a hybrid swimlane-aware layout) but
+/// nothing consumes it today — `layout-rs` doesn't preserve lanes.
 #[derive(Debug)]
 pub struct Lane {
-    pub id: String,    // semantic id (e.g. "pm")
+    pub id: String, // semantic id (e.g. "pm")
+    #[allow(dead_code)]
     pub title: String, // "Project Manager (PM)"
     pub bounds: Box2D,
 }
@@ -135,23 +144,38 @@ pub fn parse(svg_path: &str, model: &Model, diagram_id: &str) -> Result<DrawioGr
     //    relative to the swimlane parent — convert to absolute by adding the
     //    parent lane's x/y.
     let mut steps: Vec<Step> = Vec::new();
+    // Default placeholder bounds for model-only steps (no drawio cell).
+    // Layout engines (`diagram_layout_engine` running `layout-rs`) compute
+    // real positions from topology + kind + role; the placeholder is just
+    // a schema-valid stub so the step survives the pipeline.
+    let placeholder = Box2D {
+        x: 0.0,
+        y: 0.0,
+        w: 160.0,
+        h: 60.0,
+    };
     for s in model.step.iter().filter(|s| s.diagram == diagram_id) {
-        if s.source_cell.is_empty() {
-            continue;
-        }
-        let Some(c) = lane_cells.get(s.source_cell.as_str()) else {
-            continue;
-        };
-        let Some(b) = c.geom else { continue };
-        let parent_box = role_lane_box.get(&c.parent).copied();
-        let abs = match parent_box {
-            Some(p) => Box2D {
-                x: p.x + b.x,
-                y: p.y + b.y,
-                w: b.w,
-                h: b.h,
-            },
-            None => b, // fallback if not parented under a lane
+        let abs = if s.source_cell.is_empty() {
+            // Model-only step (e.g. structural terminator added in v3 TOML
+            // restructure without a drawio counterpart). The layout engine
+            // assigns real coordinates from topology.
+            placeholder
+        } else {
+            match lane_cells.get(s.source_cell.as_str()) {
+                Some(c) => match c.geom {
+                    Some(b) => match role_lane_box.get(&c.parent).copied() {
+                        Some(p) => Box2D {
+                            x: p.x + b.x,
+                            y: p.y + b.y,
+                            w: b.w,
+                            h: b.h,
+                        },
+                        None => b,
+                    },
+                    None => placeholder,
+                },
+                None => placeholder,
+            }
         };
         steps.push(Step {
             id: s.id.clone(),

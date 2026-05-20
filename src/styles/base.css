@@ -13,3 +13,114 @@ body {
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
 }
+
+/* ─── WCAG 2.2 — focus + motion ──────────────────────────────
+   Every interactive element gets a visible focus indicator
+   (Success Criterion 2.4.7). The :focus-visible pseudo-class
+   keeps the indicator out of mouse-only interactions while
+   surfacing it on keyboard nav.
+
+   prefers-reduced-motion: respect Success Criterion 2.3.3 by
+   neutralising hover/transition animations for users who have
+   asked the OS to dial back motion. */
+:focus-visible {
+  outline: 2px solid var(--color-amber, #F2A900);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ─── Header search slot (Pagefind UI) ──────────────────────
+   The `<div id="coe-search">` slot lives in coe-header-actions.
+   PagefindUI mounts its own input + result list inside on
+   DOMContentLoaded. We override the minimum to brand-match: a
+   320px max width on desktop, full width when the header wraps,
+   white background to read against the navy header band.
+
+   The .pagefind-ui-* class names come from Pagefind's own
+   stylesheet; we set CSS variables to tune them. */
+.coe-search {
+  min-width: 220px;
+  max-width: 320px;
+  width: 100%;
+  --pagefind-ui-scale: 0.85;
+  --pagefind-ui-primary: var(--color-navy, #00467F);
+  --pagefind-ui-text: var(--ink, #0F172A);
+  --pagefind-ui-background: #ffffff;
+  --pagefind-ui-border: var(--border, #e2e8f0);
+  --pagefind-ui-tag: var(--color-blue, #0064A4);
+  --pagefind-ui-border-width: 1px;
+  --pagefind-ui-border-radius: 6px;
+  --pagefind-ui-image-border-radius: 4px;
+  --pagefind-ui-image-box-ratio: 3 / 2;
+  --pagefind-ui-font: inherit;
+}
+.coe-search:empty::before {
+  content: "🔍 Search";
+  display: inline-block;
+  padding: 6px 12px;
+  font: 14px/1 system-ui, sans-serif;
+  color: rgba(255, 255, 255, 0.7);
+  border: 1px dashed rgba(255, 255, 255, 0.35);
+  border-radius: 6px;
+}
+
+/* ─── Landing portal quick-links rail ─────────────────────────
+   Secondary entry points below the three role tiles. Visually
+   subordinate (smaller, lighter, no big shadow) so the role
+   tiles remain the page's primary CTA. */
+.portal-quick-links {
+  max-width: 980px;
+  margin: 48px auto 0;
+  padding: 24px;
+  background: var(--surface-soft, #f4f6f8);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+}
+.portal-ql-heading {
+  margin: 0 0 14px;
+  font: 600 14px/1.2 system-ui, sans-serif;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--ink-muted, #475569);
+}
+.portal-ql-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.portal-ql-item { margin: 0; }
+.portal-ql-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 8px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+.portal-ql-link:hover {
+  border-color: var(--color-navy, #00467F);
+  transform: translateY(-1px);
+}
+.portal-ql-title {
+  font: 600 15px/1.3 system-ui, sans-serif;
+  color: var(--color-navy, #00467F);
+}
+.portal-ql-desc {
+  font: 13px/1.4 system-ui, sans-serif;
+  color: var(--ink-muted, #475569);
+}

@@ -30,15 +30,36 @@ Two crates:
 ## Build pipeline (canonical)
 
 ```
-make site     # cargo run --bin build-site
-make all      # alias for `make site`
+make site      # cargo run --bin build-site  (writes dist/*.html)
+make search    # pagefind --site dist        (writes dist/pagefind/)
+make all       # site + search
 ```
 
+There is also a separate **operator-only** lane for refreshing the
+canonical sources from a new PDF edition. It is **not** part of `make
+site` and never runs in CI:
+
+```
+make ingest PDF=… YEAR=…   # extractor → content/ingest/raw/<YEAR>/
+make reconcile YEAR=…       # diff vs content/manual/ → reconciliation/<YEAR>.diff.md
+```
+
+See [`content/ingest/INGESTION_CHECKLIST.md`](content/ingest/INGESTION_CHECKLIST.md).
+
 The `build-site` binary's `main()` (`src/main.rs`) runs six render
-pipelines: (1) landing card portal, (2) five per-question entry pages,
-(3) three per-role overview pages, (4) deficiencies photo gallery,
-(5) full-manual page with sticky sidebar TOC, (6) flat manual-section
+pipelines: (1) landing card portal, (2) three per-question entry pages
+(Process / Standards / Procedures), (3) three per-role overview pages,
+(4) deficiencies photo gallery, (5) full-manual page with sticky sidebar
+TOC (also carries §1.1 vocabulary + §1.2 roles), (6) flat manual-section
 index page.
+
+The FAC General Process diagram on `process.html` is laid out by
+`layout-rs` (pure-Rust port of Graphviz's `dot` algorithm) at build
+time. `src/diagram_layout.rs` parses the drawio mxfile for topology
+only; `src/diagram_layout_engine.rs` runs the layout algorithm and
+returns step positions + edge polylines; `src/diagram_render.rs`
+emits the SVG using those coordinates. The shipped site ships zero
+bytes from `layout-rs` — it's a build-time-only dep.
 
 `src/config.rs` defines `BuildConfig::from_env_or_default()`. Three env
 vars drive the build: `COE_PROJECT_ROOT`, `COE_DIST_DIR`, `COE_STRICT`.
@@ -119,8 +140,11 @@ hotspot file is cleaned.
 
 These reference values gate the build — never let them regress.
 
-- **`make site` produces 12 HTML files** in `dist/` (9 top-level pages
-  + 3 under `dist/role/`). CI fails below 10.
+- **`make site` produces 10 HTML files** in `dist/` (7 top-level pages
+  + 3 under `dist/role/`). CI fails below 8. The 7 top-level pages are
+  `index`, `process`, `standards`, `procedures`, `manual`, `manual-index`,
+  `deficiencies`. Vocabulary (§1.1) and Roles (§1.2) used to be standalone
+  pages; their content lives in `manual.html` and the header search.
 - **`make ci` chain is green** with `cargo fmt --check`,
   `cargo clippy --workspace --all-targets -- -D warnings -A clippy::pedantic`,
   `cargo test --workspace`, `make site`.

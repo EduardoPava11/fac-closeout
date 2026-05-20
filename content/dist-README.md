@@ -13,23 +13,22 @@ No server, no build step, no internet connection required.
    deficiency-photo filter relies on the CSS `:has()` pseudo-class, a
    2022-and-newer feature, and gracefully degrades to a static gallery
    in browsers that lack it.
-2. The landing page offers five entry points organised by the question a
-   reader arrives with:
-   - **Vocabulary** — what the words in the manual mean
-   - **Roles** — who is responsible for what
+2. The landing page offers three entry points organised by the question
+   a reader arrives with:
    - **Process** — what happens, in what order, by when
    - **Standards** — what counts as a deficiency
    - **Procedures** — what to do when something is unusual or disputed
-3. A **Manual index** in the top navigation lists every section in the
+3. The **§1.1 glossary** and **§1.2 stakeholder roles** live inside
+   `manual.html` (the full manual page) — and the **header search box**
+   finds either in one keystroke.
+4. A **Manual index** in the top navigation lists every section in the
    PDF as a one-click deeplink, with a live filter for fast lookup.
 
 ## What's inside
 
 | File / folder | Purpose |
 |---|---|
-| `index.html` | Landing portal with five entry-point cards |
-| `vocabulary.html` | 9 defined terms (cites §1.1 of the manual) |
-| `roles.html` | 5 stakeholder roles (cites §1.2 Table 1) |
+| `index.html` | Landing portal with three entry-point cards |
 | `process.html` | FAC close-out spine, timings, and clickable diagram |
 | `standards.html` | 10 asset chapters and 13 numeric thresholds |
 | `procedures.html` | 6 cross-cutting protocols and 5 permits |

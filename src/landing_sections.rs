@@ -1,141 +1,33 @@
-//! Body markup for the five reader-question pages. Each `render_*`
+//! Body markup for the three reader-question pages. Each `render_*`
 //! function returns the section body that `section_page.rs` wraps in
 //! shared chrome to produce one of:
 //!
-//!  1. **Vocabulary**  — "What do these words mean?"             (§1.1)
-//!  2. **Roles**       — "Who is responsible for what?"          (§1.2)
-//!  3. **Process**     — "What happens, in what order, by when?" (Part 2)
-//!  4. **Standards**   — "What counts as a deficiency?"          (Part 3)
-//!  5. **Procedures**  — "What if it's unusual or disputed?"     (§2 + §3.1, §3.2)
+//!  1. **Process**     — "What happens, in what order, by when?" (Part 2)
+//!  2. **Standards**   — "What counts as a deficiency?"          (Part 3)
+//!  3. **Procedures**  — "What if it's unusual or disputed?"     (§2 + §3.1, §3.2)
+//!
+//! Vocabulary (§1.1) and Roles (§1.2) used to live here as the first two
+//! pages. They were removed in favour of folding their content into
+//! `manual.html` — the markdown transcription already carries the
+//! §1.1 glossary verbatim and the §1.2 roles table verbatim. The
+//! header search makes them reachable in one keystroke.
 //!
 //! Every clickable element resolves to `manual.html#sec-X-X` — there are
-//! no per-step scaffold pages anymore. Vocabulary cards open the §1.1
-//! anchor; role cards open the relevant `role/{id}.html`; asset cards
-//! open the matching Part 3 anchor; the Process page additionally
-//! renders the FAC General Process diagram as an auxiliary visual whose
-//! cells are themselves manual-anchor deeplinks.
+//! no per-step scaffold pages. Asset cards open the matching Part 3
+//! anchor; the Process page additionally renders the FAC General Process
+//! diagram as an auxiliary visual whose cells are themselves manual-anchor
+//! deeplinks.
 //!
-//! The data lives in `const` arrays at the top of this file
-//! (VOCABULARY, ROLES, ASSETS, PROCEDURES, PROCESS_SPINE). Every claim
-//! in those arrays was audited against the PDF in May 2026; see
-//! the commit history for the audit findings.
+//! The data lives in `const` arrays at the top of this file (ASSETS,
+//! PROCEDURES, PROCESS_SPINE). Every claim in those arrays was audited
+//! against the PDF in May 2026; see the commit history for the audit
+//! findings.
 
 use maud::{html, Markup, PreEscaped};
 
 use crate::diagram_render::RenderedDiagram;
 
-// ─── Section 1: Vocabulary (§1.1) ────────────────────────────────────────
-struct GlossaryEntry {
-    term: &'static str,
-    abbr: Option<&'static str>,
-    short: &'static str,
-    section: &'static str,
-}
-
-const VOCABULARY: &[GlossaryEntry] = &[
-    GlossaryEntry {
-        term: "Construction Completion Certificate",
-        abbr: Some("CCC"),
-        short: "City's formal recognition that an Infrastructure Improvement has been constructed in accordance with the Construction Contract and is operational, functional, and safe.",
-        section: "1-1",
-    },
-    GlossaryEntry {
-        term: "Final Acceptance Certificate",
-        abbr: Some("FAC"),
-        short: "Formal acceptance of the improvement into the City's capital inventory after the warranty period. The City assumes maintenance responsibility from this point.",
-        section: "1-1",
-    },
-    GlossaryEntry {
-        term: "Contract Close Out Team",
-        abbr: Some("Inspector"),
-        short: "City employees responsible for site visits and conducting formal CCC and FAC inspections. CCC inspections are the City PM and Field Inspector; FAC inspections are the FAC Close Out Team.",
-        section: "1-1",
-    },
-    GlossaryEntry {
-        term: "Deficiency",
-        abbr: None,
-        short: "Any fault or defect that impedes functionality, poses a safety hazard, does not meet City Specifications, or deviates from the approved drawings.",
-        section: "1-1",
-    },
-    GlossaryEntry {
-        term: "Warranty Period",
-        abbr: Some("Maintenance Period"),
-        short: "The period during which the Contractor must maintain the Infrastructure Improvement in accordance with the Construction Contract. See §2.2 for when the period begins.",
-        section: "1-1",
-    },
-    GlossaryEntry {
-        term: "Formal Inspection",
-        abbr: None,
-        short: "Any visual inspection conducted by or with the City Contract Close Out Team. Excludes the Contractor's own preliminary FAC inspections.",
-        section: "1-1",
-    },
-    GlossaryEntry {
-        term: "Third Party Damage",
-        abbr: None,
-        short: "Damage to the asset that is not a result of construction materials, Contractor workmanship, or settlement. ARHCA publishes annual rates for the most common cases.",
-        section: "1-1",
-    },
-    GlossaryEntry {
-        term: "Conditions Preventing Inspection",
-        abbr: None,
-        short: "Seasonal considerations or inclement weather at the scheduled inspection time. The City PM has sole discretion to invoke this; a new date is coordinated.",
-        section: "2-1-1",
-    },
-    GlossaryEntry {
-        term: "Prime Contractor",
-        abbr: None,
-        short: "The Contractor party responsible for all Safety requirements for the Work, as defined in the Contract.",
-        section: "1-3",
-    },
-];
-
-// ─── Section 2: Roles (§1.2 Table 1 + §1.3 Safety) ───────────────────────
-struct Role {
-    name: &'static str,
-    role_class: &'static str,
-    short: &'static str,
-    long: &'static str,
-}
-
-const ROLES: &[Role] = &[
-    Role {
-        name: "City of Edmonton Contract Close Out Team (Inspector)",
-        role_class: "fac_team",
-        short: "Observe, check, record, report.",
-        long: "Ensures work is performed and improvements are constructed in accordance with the Standards and Engineering Drawings by conducting site visits, monitoring work, and providing guidance. The primary responsibility of the Contract Close Out Team is to observe, check, record and report. The inspector does not have authority to direct or manage contractors or the work they perform beyond the methods defined in this guideline and the Construction Contract.",
-    },
-    Role {
-        name: "City Project Manager (PM)",
-        role_class: "pm",
-        short: "Manages delivery of the Work as the City's representative.",
-        long: "The project manager responsible to manage the delivery of the Work as a representative of the City.",
-    },
-    Role {
-        name: "Consultant",
-        role_class: "neutral",
-        short: "Technical design / construction / project management expertise as required by the City.",
-        long: "Person(s) responsible for technical design or construction expertise, project management, or other duties as required by the City.",
-    },
-    Role {
-        name: "Contractor",
-        role_class: "contractor",
-        short: "Constructs the improvements per design and Standards.",
-        long: "The company under contract to construct the improvements as per the design and the Design & Construction Standards.",
-    },
-    Role {
-        name: "Third Party Stakeholders",
-        role_class: "neutral",
-        short: "Stakeholders directly affected by the Work.",
-        long: "Includes City Operations, Utilities, Property Owners, and any stakeholders who require inspection or acceptance of the Work as a condition of the Contract.",
-    },
-];
-
-// Safety sub-card inside the Roles section (§1.3) — surfaced as a special
-// "Prime Contractor" obligation block since safety responsibility flows from
-// the Contract, not from this manual.
-const SAFETY_BODY: &str = "The Contract defines the role of the Prime Contractor for all Safety requirements for the Work. During close-out inspections the Contractor is responsible for personnel, traffic, and pedestrian safety. The Contractor must develop and manage their own safety plan including FLHA, PPE, traffic accommodation, and any other legislative requirements. This manual is awareness, not an exhaustive safety reference.";
-
-// ─── Section 4: Standards (Part 3 asset chapters) ────────────────────────
+// ─── Section: Standards (Part 3 asset chapters) ──────────────────────────
 struct AssetCategory {
     name: &'static str,
     section: &'static str,
@@ -156,7 +48,7 @@ const ASSETS: &[AssetCategory] = &[
     AssetCategory { name: "Power",            section: "3-12", icon: "⚡", summary: "Other utilities — power infrastructure inspection requirements (CCC/FAC)" },
 ];
 
-// ─── Section 5: Procedures — exceptions, prerequisites, repair rules ─────
+// ─── Section: Procedures — exceptions, prerequisites, repair rules ───────
 struct ProcedureCard {
     title: &'static str,
     section: &'static str,
@@ -200,85 +92,12 @@ const PROCEDURES: &[ProcedureCard] = &[
 // now references only the closeout manual PDF and the FAC drawio SVG.)
 
 // ──────────────────────────────────────────────────────────────────────────
-// RENDERERS — five independent section bodies. Each returns just the
-// `<section class="lp-section">…</section>` block for its question, so it can
-// be embedded in a dedicated entry-point page (vocabulary.html, roles.html,
-// process.html, standards.html, procedures.html). No section is rendered on
-// the landing — the landing is a card portal that links *to* these.
+// RENDERERS — three independent section bodies. Each returns just the
+// `<section class="lp-section">…</section>` block for its question, so it
+// can be embedded in a dedicated entry-point page (process.html,
+// standards.html, procedures.html). No section is rendered on the landing
+// — the landing is a card portal that links *to* these.
 // ──────────────────────────────────────────────────────────────────────────
-
-pub fn render_vocabulary() -> Markup {
-    html! {
-        section.lp-section id="vocabulary" {
-            div.lp-section-head {
-                h2 { "Vocabulary" }
-                a.lp-section-link href="manual.html#sec-1-1" { "§1.1 Terms and Conditions →" }
-            }
-            p.lp-section-lead { "What the words in this manual mean. Every section that follows uses these terms with confidence — start here if any of them are unfamiliar." }
-            div.glossary-grid {
-                @for g in VOCABULARY {
-                    a.glossary-card href=(format!("manual.html#sec-{}", g.section)) {
-                        div.glossary-card-head {
-                            span.glossary-term { (g.term) }
-                            @if let Some(abbr) = g.abbr { span.glossary-abbr { (abbr) } }
-                        }
-                        div.glossary-card-body { (g.short) }
-                        div.glossary-card-foot { "§" (g.section.replace('-', ".")) " →" }
-                    }
-                }
-            }
-        }
-    }
-}
-
-pub fn render_roles() -> Markup {
-    html! {
-        section.lp-section id="roles" {
-            div.lp-section-head {
-                h2 { "Roles & responsibilities" }
-                a.lp-section-link href="manual.html#sec-1-2" { "§1.2 Table 1 →" }
-            }
-            p.lp-section-lead { "Five stakeholders in every infrastructure improvement. The diagram (Process page) shows three swimlanes (PM, FAC Team, Contractor) — this section additionally surfaces the Consultant and Third Party Stakeholder roles, plus the Contract's safety hierarchy." }
-            div.roles-list {
-                @for r in ROLES {
-                    @let has_role_page = matches!(r.role_class, "pm" | "fac_team" | "contractor");
-                    @if has_role_page {
-                        a.role-card-link.(format!("role-{}", r.role_class))
-                          href=(format!("role/{}.html", r.role_class))
-                        {
-                            div.role-card.(format!("role-{}", r.role_class)) {
-                                div.role-card-head {
-                                    span.role-card-name { (r.name) }
-                                    span.role-card-pill.(format!("role-{}", r.role_class)) { (r.short) }
-                                }
-                                div.role-card-body { (r.long) }
-                                div.role-card-foot {
-                                    span.role-card-cta { "Open role overview" }
-                                    span.role-card-arrow { "→" }
-                                }
-                            }
-                        }
-                    } @else {
-                        div.role-card.(format!("role-{}", r.role_class)) {
-                            div.role-card-head {
-                                span.role-card-name { (r.name) }
-                                span.role-card-pill.(format!("role-{}", r.role_class)) { (r.short) }
-                            }
-                            div.role-card-body { (r.long) }
-                        }
-                    }
-                }
-                div.role-card.role-safety {
-                    div.role-card-head {
-                        span.role-card-name { "Safety — Prime Contractor" }
-                        a.role-card-pill.role-safety href="manual.html#sec-1-3" { "§1.3 Safety →" }
-                    }
-                    div.role-card-body { (SAFETY_BODY) }
-                }
-            }
-        }
-    }
-}
 
 /// D4 spine: 5 milestones from CCC issuance to FAC issuance. The numbered
 /// vertical list IS the page hero in v2 — the diagram drops below it as

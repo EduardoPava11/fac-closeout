@@ -1,0 +1,77 @@
+name: Deploy to GitHub Pages
+
+# Triggers:
+#  - Every push to `main` rebuilds and republishes.
+#  - Manual `workflow_dispatch` lets you redeploy without a code push
+#    (useful for re-running an old deployment, or for the first run after
+#    enabling Pages in repo settings).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# GitHub Pages deployment needs `pages: write` to publish and `id-token: write`
+# for the OIDC trust handshake used by `actions/deploy-pages`. `contents: read`
+# is the minimum for `actions/checkout`.
+permissions:
+  pages: write
+  id-token: write
+  contents: read
+
+# Allow only one Pages deploy at a time, but do NOT cancel in-progress runs —
+# they ship the previous green build. `cancel-in-progress: false` matches
+# GitHub's own Pages template.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build site + search index
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Set up Node (for Pagefind)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Pagefind
+        run: npm install -g pagefind
+
+      - name: Configure Pages
+        # Reads the repo's Pages settings and exposes `base_path` and
+        # `origin` as env vars / outputs. We don't currently consume them
+        # because the site's `assets_prefix` is always relative, but having
+        # it here makes future absolute-path tweaks one-line changes.
+        uses: actions/configure-pages@v5
+
+      - name: Build site
+        run: make site
+
+      - name: Generate Pagefind index
+        run: pagefind --site dist --output-subdir pagefind
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Publish to github-pages environment
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

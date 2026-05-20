@@ -43,8 +43,9 @@ straight into `manual.html#sec-X-X`. There are no per-step scaffold pages.
 ## Build
 
 ```sh
-make site      # cargo run --bin build-site → dist/*.html (12 HTML pages)
-make all       # alias for `make site`
+make site      # cargo run --bin build-site → dist/*.html (10 HTML pages)
+make search    # pagefind --site dist → dist/pagefind/   (full-text index)
+make all       # site + search
 make serve     # build + open dist/index.html
 make clean     # rm -rf dist/*
 ```
@@ -55,6 +56,22 @@ Or run the full developer-hygiene chain locally before pushing:
 make fmt       # cargo fmt --all
 make ci        # fmt-check + clippy + tests + make site
 ```
+
+### Updating to a new PDF edition
+
+The PDF→site pipeline lives under [`content/ingest/`](content/ingest/).
+It is **not** part of `make site` — invoke it only when a new edition
+of the Transportation Contract Close-Out Manual is issued.
+
+```sh
+make ingest    PDF=/path/to/2026_manual.pdf YEAR=2026
+make reconcile YEAR=2026
+# review content/ingest/reconciliation/2026.diff.md, hand-reconcile, then:
+make ci
+```
+
+See [`content/ingest/INGESTION_CHECKLIST.md`](content/ingest/INGESTION_CHECKLIST.md)
+for the four-step operator workflow.
 
 ## Directory map
 
@@ -123,6 +140,16 @@ This site serves both **City staff** (inspectors, project managers, FAC
 team) using it as a field reference, and **external contractors** learning
 the close-out process. There is no audience toggle — the same page works
 for both, with progressive disclosure.
+
+## Documentation
+
+| Topic | File |
+|---|---|
+| Architecture (for new contributors / AI assistants) | [`CLAUDE.md`](CLAUDE.md) |
+| Updating to a new PDF edition | [`content/ingest/INGESTION_CHECKLIST.md`](content/ingest/INGESTION_CHECKLIST.md) |
+| Why we use Marker as the extractor | [`content/ingest/README.md`](content/ingest/README.md) |
+| Accessibility (WCAG 2.2 AA) audit + status | [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) |
+| GitHub Pages deploy, rollback, custom domains | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
 
 ## License
 

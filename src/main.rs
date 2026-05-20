@@ -1,7 +1,7 @@
 //! `build-site` — the static-site generator for the Transportation Contract
 //! Close-Out website. Reads every input under `content/`, renders the
-//! 14-page HTML site into `dist/`, and embeds a sibling WebAssembly bundle
-//! for client-side filtering.
+//! 10-page HTML site into `dist/`. A separate `make search` step (Pagefind)
+//! adds the full-text index under `dist/pagefind/`.
 //!
 //! Reading order for a new contributor:
 //!
@@ -11,10 +11,10 @@
 //! 4. `manual.rs`        — markdown → HTML with section-wrapping
 //! 5. `diagram_layout.rs`+ `diagram_render.rs` — drawio mxfile → our SVG
 //! 6. `page.rs`          — landing portal + the full-manual fallback shell
-//! 7. `section_page.rs`  — the five per-question entry pages
+//! 7. `section_page.rs`  — the three per-question entry pages
 //! 8. `role_page.rs`     — three per-role overview pages
 //! 9. `manual_index_page.rs` — the filterable flat index of all 72 sections
-//! 10. `deficiency_page.rs`  — photo library (v2 theme only)
+//! 10. `deficiency_page.rs`  — filterable photo library
 //!
 //! Each renderer is independent; `main()` below is the orchestrator.
 
@@ -24,6 +24,7 @@ mod config;
 mod deficiencies;
 mod deficiency_page;
 mod diagram_layout;
+mod diagram_layout_engine;
 mod diagram_render;
 mod landing_sections;
 mod manual;
@@ -72,13 +73,18 @@ fn main() -> Result<()> {
     let quick_ref = quick_reference::load_and_render(&cfg.quick_ref_toml)
         .with_context(|| format!("loading {}", cfg.quick_ref_toml.display()))?;
 
-    // ── Parse drawio's embedded mxfile XML for layout positions ─────────
+    // ── Parse drawio's embedded mxfile XML for topology only ───────────
+    // We no longer use drawio's positions; layout-rs computes positions
+    // and edge polylines from the topology in the next step.
     let diagram_data =
         diagram_layout::parse(path_str(&cfg.drawio_svg), &model, FAC_GENERAL_DIAGRAM_ID)
             .with_context(|| format!("parsing mxfile from {}", cfg.drawio_svg.display()))?;
 
+    // ── Lay out the diagram with layout-rs (Graphviz dot-style) ─────────
+    let layout = diagram_layout_engine::compute_layout(&diagram_data);
+
     // ── Re-render the diagram from scratch in our own visual brand ──────
-    let diagram = diagram_render::render(&diagram_data, &model);
+    let diagram = diagram_render::render(&layout, &model);
 
     fs::create_dir_all(&cfg.dist_dir)?;
     assets::mirror_all(&[
@@ -88,7 +94,7 @@ fn main() -> Result<()> {
     let image_count = assets::mirror_dir(path_str(&cfg.images_src), path_str(&cfg.images_dst))?;
     let dist = path_str(&cfg.dist_dir);
 
-    // ── 1) Landing page — card portal of five entry points ─────────────
+    // ── 1) Landing page — card portal of three entry points ───────────
     //     The BOM (\u{FEFF}) prefix forces every page to be detected as
     //     UTF-8 by strict parsers and legacy viewers; harmless to browsers.
     let landing = page::render_landing();
@@ -98,21 +104,11 @@ fn main() -> Result<()> {
     fs::write(format!("{dist}/index.html"), &landing_out)?;
 
     // ── 2) Per-section entry-point pages (one per reader question) ─────
+    // Vocabulary (§1.1) and Roles (§1.2) used to live here as standalone
+    // section pages; their content is already verbatim in `closeout_manual.md`
+    // (the glossary as bold definitions, the roles as a markdown table) and
+    // is reachable via the manual.html anchors and the header search.
     let section_pages = [
-        section_page::SectionPage {
-            slug: "vocabulary",
-            page_title: "Vocabulary — FAC Close-Out",
-            heading: "Vocabulary",
-            lead: "What the words in this manual mean. Every section that follows uses these terms with confidence — start here if any of them are unfamiliar.",
-            body: landing_sections::render_vocabulary(),
-        },
-        section_page::SectionPage {
-            slug: "roles",
-            page_title: "Roles & Responsibilities — FAC Close-Out",
-            heading: "Roles & responsibilities",
-            lead: "Five stakeholders in every infrastructure improvement, plus the Contract's safety hierarchy. Each role card cites §1.2 Table 1 of the manual.",
-            body: landing_sections::render_roles(),
-        },
         section_page::SectionPage {
             slug: "process",
             page_title: "Process — FAC Close-Out",
@@ -168,10 +164,12 @@ fn main() -> Result<()> {
     );
     println!("Wrote dist/manual.html ({} bytes)", manual_out.len());
     println!("Wrote dist/manual-index.html ({index_count} sections listed)");
-    println!("Wrote dist/{{vocabulary,roles,process,standards,procedures}}.html ({section_count} entry-point pages)");
+    println!(
+        "Wrote dist/{{process,standards,procedures}}.html ({section_count} entry-point pages)"
+    );
     println!("Wrote dist/role/*.html ({role_count} role pages)");
     if def_count > 0 {
-        println!("Wrote dist/deficiencies.html ({def_count} cards — v2 theme only)");
+        println!("Wrote dist/deficiencies.html ({def_count} cards)");
     }
     println!("  toc roots:   {}", manual.toc.len());
     println!("  manual_idx:  {} entries", manual_index.len());

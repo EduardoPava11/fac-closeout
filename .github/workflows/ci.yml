@@ -50,13 +50,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: make site
       - name: Verify expected page count
-        # 12 HTML pages today: 9 top-level + 3 under role/. Threshold of 10
+        # 10 HTML pages today: 7 top-level + 3 under role/. Threshold of 8
         # gives 2 pages of leeway for content additions; drop below that
         # and something has structurally regressed.
         run: |
           count=$(find dist -maxdepth 2 -name '*.html' | wc -l)
           echo "Built $count HTML pages"
-          if [ "$count" -lt 10 ]; then
-            echo "::error::Expected at least 10 HTML pages, got $count"
+          if [ "$count" -lt 8 ]; then
+            echo "::error::Expected at least 8 HTML pages, got $count"
             exit 1
           fi

@@ -44,6 +44,11 @@ anyhow         = "1"
 site-dto       = { path = "site-dto" }
 # XML parser for the drawio mxfile embedded inside the source SVG.
 quick-xml      = "0.36"
+# Pure-Rust dot-style graph layout engine. Build-time only — emits
+# coordinates + edge polylines that our SVG renderer consumes. Drops
+# zero bytes into the shipped site. Only depends on `log`.
+# See src/diagram_layout_engine.rs.
+layout-rs      = "0.1"
 
 [profile.release]
 opt-level = "s"
@@ -52,3 +57,11 @@ lto       = true
 [[bin]]
 name = "build-site"
 path = "src/main.rs"
+
+# `reconcile` — operator-only binary invoked by `make reconcile YEAR=…`.
+# Diffs the PDF extractor's raw output (under content/ingest/raw/<YEAR>/)
+# against the canonical files in content/manual/. Not part of `make site`.
+# See content/ingest/INGESTION_CHECKLIST.md for the operator workflow.
+[[bin]]
+name = "reconcile"
+path = "src/bin/reconcile.rs"
